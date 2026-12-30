@@ -54,12 +54,12 @@ export function TrackOrderPage() {
 
   return (
     <div className="mx-auto max-w-[900px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 shadow-sm">
+      <div className="rounded-2xl border border-border bg-surface1 p-6 shadow-sm">
         <div className="flex items-center gap-3">
-          <PackageSearch className="h-7 w-7 text-[#E51B23]" />
+          <PackageSearch className="h-7 w-7 text-accent" />
           <div>
-            <h1 className="font-display text-2xl font-bold text-[#351006]">Track Your Spice Order</h1>
-            <p className="text-xs text-[#7C4A2B]">Enter your order number (e.g. EVR-20261230-XXXXXX) to inspect live shipment milestones.</p>
+            <h1 className="font-display text-2xl font-bold text-textPrimary">Track Your Spice Order</h1>
+            <p className="text-xs text-textMuted">Enter your order number (e.g. EVR-20261230-XXXXXX) to inspect live shipment milestones.</p>
           </div>
         </div>
 
@@ -80,34 +80,34 @@ export function TrackOrderPage() {
         </form>
 
         {!user && (
-          <p className="mt-3 text-xs text-[#7C4A2B]">
-            Sign in first via <Link to="/login" className="font-semibold text-[#E51B23] underline">Customer Login</Link> to view private order tracking.
+          <p className="mt-3 text-xs text-textMuted">
+            Sign in first via <Link to="/login" className="font-semibold text-accent underline">Customer Login</Link> to view private order tracking.
           </p>
         )}
 
-        {error && <p className="mt-3 text-xs font-medium text-[#E51B23]">{error}</p>}
+        {error && <p className="mt-3 text-xs font-medium text-danger">{error}</p>}
       </div>
 
       {order && (
-        <div className="space-y-4 rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DFC092] pb-4">
+        <div className="space-y-4 rounded-2xl border border-border bg-surface1 p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
             <div>
-              <p className="font-mono text-sm font-bold text-[#E51B23]">{order.order_number}</p>
-              <p className="text-xs text-[#7C4A2B]">Placed {formatDateTime(order.placed_at)}</p>
+              <p className="font-mono text-sm font-bold text-accent">{order.order_number}</p>
+              <p className="text-xs text-textMuted">Placed {formatDateTime(order.placed_at)}</p>
             </div>
             <div className="flex items-center gap-2">
               <Badge tone={statusToTone(order.status)}>{order.status}</Badge>
-              <span className="font-bold text-[#351006] tabular-nums">{formatINR(order.grand_total)}</span>
+              <span className="font-bold text-textPrimary tabular-nums">{formatINR(order.grand_total)}</span>
             </div>
           </div>
 
           {shipments.length === 0 ? (
-            <p className="text-xs text-[#7C4A2B]">
+            <p className="text-xs text-textMuted">
               Shipment record is not yet created. Current status: <strong>{order.status}</strong>.
             </p>
           ) : (
             shipments.map((s) => (
-              <div key={s.id} className="rounded-xl border border-[#DFC092] bg-[#F9E6C5]/40 p-4">
+              <div key={s.id} className="rounded-xl border border-border bg-surface2/50 p-4">
                 <ShipmentTrackingView shipment={s} events={s.shipment_events || []} />
               </div>
             ))

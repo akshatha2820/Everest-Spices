@@ -5,14 +5,17 @@ import {
   Heart,
   LogOut,
   Menu,
+  Moon,
   PackageCheck,
   Search,
   ShoppingCart,
+  Sun,
   User,
   X,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useCart } from '../hooks/useCart';
+import { useTheme } from '../hooks/useTheme';
 import { useWishlist } from '../hooks/useWishlist';
 import {
   fetchPublicCategories,
@@ -26,6 +29,10 @@ export function StoreLayout() {
   const { user, profile, signOut } = useAuth();
   const { summary } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const { theme, toggleTheme } = useTheme({
+    storageKey: 'everest_store_theme',
+    defaultTheme: 'light',
+  });
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -108,7 +115,10 @@ export function StoreLayout() {
       suggestions.brands.length > 0);
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F9E6C5] text-[#351006]">
+    <div
+      data-theme={theme}
+      className="flex min-h-screen flex-col bg-bg text-textPrimary transition-colors duration-200"
+    >
       {/* Deep Spice Brown Header matching Reference Image */}
       <header className="sticky top-0 z-40 border-b border-[#5A1708]/70 bg-[#351006] text-[#FFF8EC] shadow-md">
         <div className="mx-auto flex h-[68px] max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -254,16 +264,16 @@ export function StoreLayout() {
             </form>
 
             {searchFocused && searchTerm.trim().length >= 2 && (
-              <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border border-[#DFC092] bg-[#FFF8EC] text-[#351006] shadow-2xl">
+              <div className="absolute left-0 right-0 top-12 z-50 overflow-hidden rounded-xl border border-border bg-surface1 text-textPrimary shadow-2xl">
                 {!hasAnySuggestions ? (
-                  <div className="p-4 text-xs text-[#7C4A2B]">
+                  <div className="p-4 text-xs text-textMuted">
                     No quick matches. Press Enter to browse all spices.
                   </div>
                 ) : (
-                  <div className="max-h-96 divide-y divide-[#DFC092] overflow-y-auto">
+                  <div className="max-h-96 divide-y divide-border overflow-y-auto">
                     {suggestions.products.length > 0 && (
                       <div className="p-2">
-                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C4A2B]">
+                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">
                           Spices & Masalas
                         </p>
                         {suggestions.products.map((p) => (
@@ -271,10 +281,10 @@ export function StoreLayout() {
                             key={p.id}
                             to={`/product/${p.slug}`}
                             onClick={() => setSearchFocused(false)}
-                            className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-[#F9E6C5]"
+                            className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 hover:bg-surface2"
                           >
-                            <span className="truncate text-xs font-semibold text-[#351006]">{p.title}</span>
-                            <span className="shrink-0 text-xs font-bold text-[#B85A20] tabular-nums">
+                            <span className="truncate text-xs font-semibold text-textPrimary">{p.title}</span>
+                            <span className="shrink-0 text-xs font-bold text-warning tabular-nums">
                               {formatINR(p.selling_price)}
                             </span>
                           </Link>
@@ -283,7 +293,7 @@ export function StoreLayout() {
                     )}
                     {suggestions.categories.length > 0 && (
                       <div className="p-2">
-                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#7C4A2B]">
+                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">
                           Categories
                         </p>
                         {suggestions.categories.map((c) => (
@@ -291,7 +301,7 @@ export function StoreLayout() {
                             key={c.id}
                             to={`/category/${c.slug}`}
                             onClick={() => setSearchFocused(false)}
-                            className="block rounded-lg px-2 py-1.5 text-xs text-[#5A1708] hover:bg-[#F9E6C5]"
+                            className="block rounded-lg px-2 py-1.5 text-xs text-textSecondary hover:bg-surface2"
                           >
                             {c.name}
                           </Link>
@@ -305,8 +315,21 @@ export function StoreLayout() {
           </div>
 
           {/* Utility Icons matching Reference Image */}
-          <div className="flex items-center gap-2 sm:gap-3">
-                {user ? (
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              title={theme === 'dark' ? 'Switch to Light theme' : 'Switch to Dark theme'}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#FFF8EC] transition-colors hover:bg-[#5A1708]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-[#EFAF25]" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
+            {user ? (
               <div className="flex items-center gap-2">
                 <Link
                   to="/account"

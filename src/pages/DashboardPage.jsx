@@ -15,10 +15,12 @@ import {
 } from 'lucide-react';
 import { env } from '../config/env';
 import { supabase, getErrorMessage } from '../lib/supabase';
+import { buildDailySalesSeries, buildOrderBreakdown } from '../lib/analytics';
 import { formatDate, formatDateTime, formatINR } from '../lib/formatters';
 import { PageHeader } from '../layouts/PageHeader';
 import { Card, MetricCard } from '../components/ui/Card';
 import { Badge, statusToTone } from '../components/ui/Badge';
+import { AreaLineChart, DonutChart, HorizontalBarChart } from '../components/ui/Charts';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from '../components/ui/StateViews';
 import { Button } from '../components/ui/Button';
 
@@ -43,6 +45,8 @@ export function DashboardPage() {
     expiringBatches: [],
     recentOrders: [],
     recentLogs: [],
+    salesTrend14d: [],
+    orderStatusBreakdown: [],
   });
 
   const loadDashboard = useCallback(async () => {
@@ -169,6 +173,8 @@ export function DashboardPage() {
         expiringBatches: [...expiredBatches, ...expiringSoonBatches].slice(0, 5),
         recentOrders: recentOrdersRes.data || [],
         recentLogs: recentLogsRes.data || [],
+        salesTrend14d: buildDailySalesSeries(orderRows, { days: 14 }),
+        orderStatusBreakdown: buildOrderBreakdown(orderRows, 'status'),
       });
     } catch (err) {
       setError(getErrorMessage(err));
@@ -271,6 +277,32 @@ export function DashboardPage() {
             />
           </div>
 
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <Card
+                title="14-Day Revenue Trend"
+                subtitle="Daily paid revenue & order activity"
+                action={
+                  <Link to="/admin/reports" className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline">
+                    Full Analytics <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                }
+              >
+                <AreaLineChart data={stats.salesTrend14d} />
+              </Card>
+            </div>
+            <div className="lg:col-span-5">
+              <Card title="Order Status Mix" subtitle="Live breakdown of placed orders">
+                <DonutChart
+                  segments={stats.orderStatusBreakdown}
+                  centerLabel="Orders"
+                  size={156}
+                  emptyText="Order breakdown appears as orders are placed."
+                />
+              </Card>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <Card
               title="Best-Selling Products"
@@ -284,18 +316,17 @@ export function DashboardPage() {
               {stats.bestSellingProducts.length === 0 ? (
                 <EmptyState title="No sales recorded yet" description="Best sellers populate automatically from placed orders." />
               ) : (
-                <ul className="divide-y divide-border">
-                  {stats.bestSellingProducts.map((p, idx) => (
-                    <li key={idx} className="flex items-center justify-between py-2.5 text-xs">
-                      <span className="font-semibold text-textPrimary">
-                        {idx + 1}. {p.title}
-                      </span>
-                      <span className="tabular-nums text-textSecondary">
-                        {p.unitsSold} units · <strong>{formatINR(p.revenue)}</strong>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <HorizontalBarChart
+                  items={stats.bestSellingProducts.map((p, idx) => ({
+                    key: p.title,
+                    label: `${idx + 1}. ${p.title}`,
+                    value: p.revenue,
+                    units: p.unitsSold,
+                    tone: idx === 0 ? 'accent' : idx < 3 ? 'warning' : 'success',
+                  }))}
+                  formatValue={(v) => formatINR(v)}
+                  subLabel={(it) => `${it.units} units`}
+                />
               )}
             </Card>
 

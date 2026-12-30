@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BarChart3, Download, Package, ShoppingBag, Ticket, Truck } from 'lucide-react';
 import { supabase, getErrorMessage } from '../../lib/supabase';
+import { buildOrderBreakdown } from '../../lib/analytics';
 import { recordAdminActivity } from '../../lib/audit';
 import { formatDateTime } from '../../lib/formatters';
 import { useAuth } from '../../hooks/useAuth';
@@ -9,6 +10,7 @@ import { PageHeader } from '../../layouts/PageHeader';
 import { Card, MetricCard } from '../../components/ui/Card';
 import { Button } from '../../components/ui/Button';
 import { Badge, statusToTone } from '../../components/ui/Badge';
+import { DonutChart, HorizontalBarChart } from '../../components/ui/Charts';
 import { ErrorBanner, LoadingSkeleton } from '../../components/ui/StateViews';
 
 function escapeCsvCell(value) {
@@ -38,6 +40,28 @@ export function StaffReportsPage() {
 
   const [teamStats, setTeamStats] = useState(null);
   const [recentOrders, setRecentOrders] = useState([]);
+
+  const personalTaskDonut = useMemo(
+    () =>
+      [
+        { key: 'open', label: 'Open / In Progress', value: personalStats.openTasks, color: '#EFAF25' },
+        { key: 'done', label: 'Completed Tasks', value: personalStats.completedTasks, color: '#71833B' },
+      ].filter((d) => d.value > 0),
+    [personalStats.openTasks, personalStats.completedTasks]
+  );
+
+  const personalOrderDonut = useMemo(() => buildOrderBreakdown(recentOrders, 'status'), [recentOrders]);
+
+  const teamBars = useMemo(() => {
+    if (!teamStats) return [];
+    return [
+      { key: 'orders', label: 'Total Orders', value: teamStats.totalOrders, tone: 'info' },
+      { key: 'pending', label: 'Pending Fulfillment', value: teamStats.pendingOrders, tone: 'warning' },
+      { key: 'shipments', label: 'Active Shipments', value: teamStats.activeShipments, tone: 'accent' },
+      { key: 'tickets', label: 'Open Tickets', value: teamStats.activeTickets, tone: 'success' },
+      { key: 'lowstock', label: 'Low Stock Alerts', value: teamStats.lowStockItems, tone: 'danger' },
+    ];
+  }, [teamStats]);
 
   const loadReports = useCallback(async () => {
     if (!supabase || !user?.id) return;
@@ -234,42 +258,64 @@ export function StaffReportsPage() {
             />
           </div>
 
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <Card title="My Task Completion" subtitle="Open vs. completed assigned tasks">
+              <DonutChart
+                segments={personalTaskDonut}
+                centerLabel="Tasks"
+                size={152}
+                emptyText="No tasks assigned to your account yet."
+              />
+            </Card>
+            <Card title="Assigned Order Statuses" subtitle="Distribution across your recent assigned orders">
+              <DonutChart
+                segments={personalOrderDonut}
+                centerLabel="Orders"
+                size={152}
+                emptyText="No assigned orders yet."
+              />
+            </Card>
+          </div>
+
           {teamStats && (
             <Card
               title="Team Operations Summary"
               subtitle="Cross-functional metrics visible via reports.read permission."
             >
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-                <div className="rounded-lg border border-border bg-surface2 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-textMuted">Total Orders</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-textPrimary">
-                    {teamStats.totalOrders}
-                  </p>
+              <div className="grid gap-6 lg:grid-cols-12">
+                <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
+                  <div className="rounded-lg border border-border bg-surface2 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-textMuted">Total Orders</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-textPrimary">
+                      {teamStats.totalOrders}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface2 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-textMuted">Pending Fulfillment</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-warning">
+                      {teamStats.pendingOrders}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface2 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-textMuted">Low Stock Alerts</p>
+                    <p className="mt-1 flex items-center gap-1.5 text-xl font-bold tabular-nums text-danger">
+                      <Package className="h-4 w-4" />
+                      {teamStats.lowStockItems}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface2 p-3">
+                    <p className="text-[11px] uppercase tracking-wide text-textMuted">Open Tickets / Shipments</p>
+                    <p className="mt-1 text-xl font-bold tabular-nums text-accent">
+                      {teamStats.activeTickets} / {teamStats.activeShipments}
+                    </p>
+                  </div>
                 </div>
-                <div className="rounded-lg border border-border bg-surface2 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-textMuted">Pending Fulfillment</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-warning">
-                    {teamStats.pendingOrders}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface2 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-textMuted">Low Stock Alerts</p>
-                  <p className="mt-1 flex items-center gap-1.5 text-xl font-bold tabular-nums text-danger">
-                    <Package className="h-4 w-4" />
-                    {teamStats.lowStockItems}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface2 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-textMuted">Open Tickets</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-textPrimary">
-                    {teamStats.activeTickets}
-                  </p>
-                </div>
-                <div className="rounded-lg border border-border bg-surface2 p-3">
-                  <p className="text-[11px] uppercase tracking-wide text-textMuted">Active Shipments</p>
-                  <p className="mt-1 text-xl font-bold tabular-nums text-accent">
-                    {teamStats.activeShipments}
-                  </p>
+                <div className="lg:col-span-6">
+                  <HorizontalBarChart
+                    items={teamBars}
+                    formatValue={(v) => `${v}`}
+                    emptyText="No team metrics available."
+                  />
                 </div>
               </div>
             </Card>

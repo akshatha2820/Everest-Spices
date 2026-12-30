@@ -81,7 +81,7 @@ export function ProductCard({ product, darkSurface = false }) {
       className={`group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 ${
         darkSurface
           ? 'rounded-xl bg-transparent text-[#FFF8EC]'
-          : 'rounded-xl border border-[#DFC092] bg-[#FFF8EC] text-[#351006] shadow-sm hover:border-[#C58A43] hover:shadow-md'
+          : 'rounded-xl border border-border bg-surface1 text-textPrimary shadow-sm hover:border-borderStrong hover:shadow-md'
       }`}
     >
       <Link
@@ -144,14 +144,14 @@ export function ProductCard({ product, darkSurface = false }) {
             className={`line-clamp-1 font-semibold transition-colors ${
               darkSurface
                 ? 'text-[13px] text-[#FFF8EC] hover:text-[#EFAF25]'
-                : 'text-sm text-[#351006] hover:text-[#E51B23]'
+                : 'text-sm text-textPrimary hover:text-accent'
             }`}
           >
             {product.title}
           </Link>
           {product.reviewCount > 0 && !darkSurface && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-[#EFAF25] tabular-nums">
-              <Star className="h-3 w-3 fill-[#EFAF25]" aria-hidden="true" />
+            <span className="inline-flex shrink-0 items-center gap-0.5 text-[11px] font-semibold text-warning tabular-nums">
+              <Star className="h-3 w-3 fill-[#EFAF25] text-[#EFAF25]" aria-hidden="true" />
               {product.averageRating}
             </span>
           )}
@@ -190,8 +190,8 @@ export function ProductCard({ product, darkSurface = false }) {
                         }`
                       : `rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                           isSelected
-                            ? 'border-[#E51B23] bg-[#351006] text-[#EFAF25] shadow-sm'
-                            : 'border-[#C58A43] bg-[#FFF8EC] text-[#351006] hover:border-[#351006] hover:bg-[#F9E6C5]'
+                            ? 'border-accent bg-accent text-accentText shadow-sm'
+                            : 'border-borderStrong bg-surface2 text-textPrimary hover:border-accent hover:bg-surface3'
                         }`
                   }
                 >
@@ -201,7 +201,7 @@ export function ProductCard({ product, darkSurface = false }) {
             })}
           </div>
         ) : (
-          <p className={`mt-1 text-xs ${darkSurface ? 'text-[#F9E6C5]/75' : 'text-[#7C4A2B]'}`}>
+          <p className={`mt-1 text-xs ${darkSurface ? 'text-[#F9E6C5]/75' : 'text-textMuted'}`}>
             {weightLabel}
           </p>
         )}
@@ -211,7 +211,7 @@ export function ProductCard({ product, darkSurface = false }) {
             <div className="flex min-w-0 items-baseline gap-1.5 tabular-nums">
               <span
                 className={`font-bold ${
-                  darkSurface ? 'text-[17px] text-[#EFAF25]' : 'text-base text-[#B85A20]'
+                  darkSurface ? 'text-[17px] text-[#EFAF25]' : 'text-base text-warning'
                 }`}
               >
                 {formatCardPrice(price)}
@@ -219,7 +219,7 @@ export function ProductCard({ product, darkSurface = false }) {
               {discountPct > 0 && (
                 <span
                   className={`text-xs line-through ${
-                    darkSurface ? 'text-[#F9E6C5]/45' : 'text-[#7C4A2B]/70'
+                    darkSurface ? 'text-[#F9E6C5]/45' : 'text-textMuted'
                   }`}
                 >
                   {formatCardPrice(mrp)}
@@ -227,7 +227,7 @@ export function ProductCard({ product, darkSurface = false }) {
               )}
             </div>
           ) : (
-            <span className={`text-[11px] font-medium ${darkSurface ? 'text-[#F9E6C5]/85' : 'text-[#7C4A2B]'}`}>
+            <span className={`text-[11px] font-medium ${darkSurface ? 'text-[#F9E6C5]/85' : 'text-textMuted'}`}>
               Price pending in Admin
             </span>
           )}

@@ -1,25 +1,25 @@
 import { useEffect, useState } from 'react';
 
-const STORAGE_KEY = 'trenzo_admin_theme';
+const DEFAULT_STORAGE_KEY = 'trenzo_admin_theme';
 
-export function useTheme() {
+export function useTheme({ storageKey = DEFAULT_STORAGE_KEY, defaultTheme = 'dark' } = {}) {
   const [theme, setTheme] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return saved === 'light' || saved === 'dark' ? saved : 'dark';
+      const saved = localStorage.getItem(storageKey);
+      return saved === 'light' || saved === 'dark' ? saved : defaultTheme;
     } catch {
-      return 'dark';
+      return defaultTheme;
     }
   });
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     try {
-      localStorage.setItem(STORAGE_KEY, theme);
+      localStorage.setItem(storageKey, theme);
     } catch {
       // Ignore storage quota errors
     }
-  }, [theme]);
+  }, [theme, storageKey]);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));

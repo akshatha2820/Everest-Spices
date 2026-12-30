@@ -14,16 +14,16 @@ import { EverestLogo } from '../../components/ui/EverestLogo';
 function PendingCartNotice({ pendingCartAction }) {
   if (!pendingCartAction) return null;
   return (
-    <div className="mt-4 flex items-center gap-3 rounded-xl border border-[#C58A43]/60 bg-[#F9E6C5]/70 p-3 text-xs text-[#351006]">
+    <div className="mt-4 flex items-center gap-3 rounded-xl border border-borderStrong bg-surface2 p-3 text-xs text-textPrimary">
       {pendingCartAction.productImage && (
         <img
           src={pendingCartAction.productImage}
           alt={pendingCartAction.productTitle}
-          className="h-12 w-12 shrink-0 rounded-lg border border-[#DFC092] object-cover"
+          className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover"
         />
       )}
       <div className="min-w-0 flex-1">
-        <p className="font-bold text-[#5A1708]">Sign in required to add to cart</p>
+        <p className="font-bold text-textSecondary">Sign in required to add to cart</p>
         <p className="truncate font-medium">
           {pendingCartAction.productTitle}
           {pendingCartAction.weightLabel ? ` · ${pendingCartAction.weightLabel}` : ''} · Qty{' '}
@@ -61,22 +61,22 @@ function PendingCartConfirmationCard({ pendingCartAction, onComplete, onDismiss 
           Your selected spice pack was preserved. Confirm below to add it to your cart.
         </p>
 
-        <div className="mt-5 flex items-center gap-3.5 rounded-xl border border-[#DFC092] bg-[#FFF8EC] p-3.5 text-[#351006]">
+        <div className="mt-5 flex items-center gap-3.5 rounded-xl border border-border bg-surface2 p-3.5 text-textPrimary">
           {pendingCartAction.productImage && (
             <img
               src={pendingCartAction.productImage}
               alt={pendingCartAction.productTitle}
-              className="h-16 w-16 shrink-0 rounded-lg border border-[#DFC092] object-cover"
+              className="h-16 w-16 shrink-0 rounded-lg border border-border object-cover"
             />
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold">{pendingCartAction.productTitle}</p>
-            <p className="mt-0.5 text-xs text-[#5A1708]">
+            <p className="mt-0.5 text-xs text-textSecondary">
               Pack: <strong>{pendingCartAction.weightLabel || 'Standard'}</strong> · Qty:{' '}
               <strong>{pendingCartAction.quantity}</strong>
             </p>
             {pendingCartAction.unitPrice != null && (
-              <p className="mt-0.5 text-xs font-bold text-[#B85A20] tabular-nums">
+              <p className="mt-0.5 text-xs font-bold text-warning tabular-nums">
                 {formatINR(Number(pendingCartAction.unitPrice) * Number(pendingCartAction.quantity || 1))}
               </p>
             )}

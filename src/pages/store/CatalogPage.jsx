@@ -256,8 +256,8 @@ export function CatalogPage() {
                 onClick={() => updateParam('weight', active ? '' : opt.value)}
                 className={`h-9 rounded-lg border text-xs font-bold transition-colors ${
                   active
-                    ? 'border-[#E51B23] bg-[#351006] text-[#EFAF25] shadow-sm'
-                    : 'border-[#C58A43] bg-[#FFF8EC] text-[#351006] hover:border-[#351006] hover:bg-[#F9E6C5]'
+                    ? 'border-accent bg-accent text-accentText shadow-sm'
+                    : 'border-borderStrong bg-surface1 text-textPrimary hover:border-accent hover:bg-surface2'
                 }`}
               >
                 {opt.label}

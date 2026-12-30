@@ -381,20 +381,20 @@ export function HomePage() {
       {/* =====================================================================
           4. CURATED SPICE COLLECTIONS (Popular Masalas, Pure, Regional, Tasteeto, Eazy Chef, Combos)
          ===================================================================== */}
-      <section className="bg-[#FFF8EC] py-14">
+      <section className="bg-surface1 py-14 transition-colors duration-200">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B85A20]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
                 Curated Pantry Shelves
               </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#351006] sm:text-3xl">
+              <h2 className="mt-1 font-display text-2xl font-bold text-textPrimary sm:text-3xl">
                 Popular Masalas, Pure Spices &amp; Quick Mixes
               </h2>
             </div>
             <Link
               to="/shop"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E51B23] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
             >
               <span>View Full Catalogue</span>
               <ArrowRight className="h-4 w-4" />
@@ -415,8 +415,8 @@ export function HomePage() {
                 onClick={() => setActiveShelfTab(tab.id)}
                 className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
                   activeShelfTab === tab.id
-                    ? 'bg-[#351006] text-[#EFAF25]'
-                    : 'border border-[#DFC092] bg-[#F9E6C5]/60 text-[#5A1708] hover:bg-[#F9E6C5]'
+                    ? 'bg-accent text-accentText shadow-sm'
+                    : 'border border-border bg-surface2 text-textSecondary hover:bg-surface3'
                 }`}
               >
                 {tab.label}
@@ -435,39 +435,39 @@ export function HomePage() {
       {/* =====================================================================
           5. BRAND STORY SECTION
          ===================================================================== */}
-      <section className="bg-[#F9E6C5] py-14">
+      <section className="bg-bg py-14 transition-colors duration-200">
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="space-y-4 lg:col-span-7">
-            <span className="inline-block rounded-full bg-[#71833B]/15 px-3 py-1 text-xs font-semibold text-[#71833B]">
+            <span className="inline-block rounded-full bg-success/15 px-3 py-1 text-xs font-semibold text-success">
               Crafted for Taste &amp; Purity
             </span>
-            <h2 className="font-display text-3xl font-bold text-[#351006] sm:text-4xl">
+            <h2 className="font-display text-3xl font-bold text-textPrimary sm:text-4xl">
               From Regional Spice Farms to Every Indian Kitchen
             </h2>
-            <p className="text-sm leading-relaxed text-[#5A1708] sm:text-base">
+            <p className="text-sm leading-relaxed text-textSecondary sm:text-base">
               Indian cooking celebrates nuance — the bright golden warmth of turmeric, the lingering aroma of slow-roasted garam masala, and the punchy character of regional chillies. Our platform models an end-to-end spice pantry with batch-level expiry tracking (FEFO), authentic GST billing, and seamless doorstep delivery.
             </p>
             <div className="grid grid-cols-1 gap-4 pt-2 sm:grid-cols-3">
-              <div className="rounded-xl border border-[#DFC092] bg-[#FFF8EC] p-4">
-                <ShieldCheck className="h-5 w-5 text-[#71833B]" />
-                <p className="mt-2 text-sm font-bold text-[#351006]">Batch &amp; Expiry Safe</p>
-                <p className="mt-1 text-xs text-[#7C4A2B]">FEFO dispatch &amp; automatic expired-stock blocking.</p>
+              <div className="rounded-xl border border-border bg-surface1 p-4">
+                <ShieldCheck className="h-5 w-5 text-success" />
+                <p className="mt-2 text-sm font-bold text-textPrimary">Batch &amp; Expiry Safe</p>
+                <p className="mt-1 text-xs text-textMuted">FEFO dispatch &amp; automatic expired-stock blocking.</p>
               </div>
-              <div className="rounded-xl border border-[#DFC092] bg-[#FFF8EC] p-4">
-                <Sparkles className="h-5 w-5 text-[#B85A20]" />
-                <p className="mt-2 text-sm font-bold text-[#351006]">7 Signature Ranges</p>
-                <p className="mt-1 text-xs text-[#7C4A2B]">Pure, Blended, Hing, Exotic, Pastes, Tasteeto &amp; Eazy Chef.</p>
+              <div className="rounded-xl border border-border bg-surface1 p-4">
+                <Sparkles className="h-5 w-5 text-warning" />
+                <p className="mt-2 text-sm font-bold text-textPrimary">7 Signature Ranges</p>
+                <p className="mt-1 text-xs text-textMuted">Pure, Blended, Hing, Exotic, Pastes, Tasteeto &amp; Eazy Chef.</p>
               </div>
-              <div className="rounded-xl border border-[#DFC092] bg-[#FFF8EC] p-4">
-                <Star className="h-5 w-5 text-[#EFAF25]" />
-                <p className="mt-2 text-sm font-bold text-[#351006]">Transparent Pricing</p>
-                <p className="mt-1 text-xs text-[#7C4A2B]">HSN-wise CGST/SGST/IGST &amp; instant PDF invoices.</p>
+              <div className="rounded-xl border border-border bg-surface1 p-4">
+                <Star className="h-5 w-5 fill-[#EFAF25] text-[#EFAF25]" />
+                <p className="mt-2 text-sm font-bold text-textPrimary">Transparent Pricing</p>
+                <p className="mt-1 text-xs text-textMuted">HSN-wise CGST/SGST/IGST &amp; instant PDF invoices.</p>
               </div>
             </div>
             <div className="pt-2">
               <Link
                 to="/about"
-                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E51B23] hover:underline"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
               >
                 <span>Read Our Full Story</span>
                 <ArrowRight className="h-4 w-4" />
@@ -492,20 +492,20 @@ export function HomePage() {
       {/* =====================================================================
           6. RECIPE INSPIRATION SECTION
          ===================================================================== */}
-      <section className="bg-[#FFF8EC] py-14">
+      <section className="bg-surface1 py-14 transition-colors duration-200">
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B85A20]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
                 Cook With Our Spices
               </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[#351006] sm:text-3xl">
+              <h2 className="mt-1 font-display text-2xl font-bold text-textPrimary sm:text-3xl">
                 Recipe Inspiration
               </h2>
             </div>
             <Link
               to="/recipes"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#E51B23] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:underline"
             >
               <span>Explore All Recipes</span>
               <ArrowRight className="h-4 w-4" />
@@ -517,7 +517,7 @@ export function HomePage() {
               <Link
                 key={rec.id}
                 to={`/recipes?slug=${rec.slug}`}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#DFC092] bg-[#F9E6C5]/40 transition-all hover:-translate-y-0.5 hover:border-[#C58A43]"
+                className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface2/50 transition-all hover:-translate-y-0.5 hover:border-borderStrong"
               >
                 <div className="aspect-[16/10] overflow-hidden bg-[#351006]">
                   <img
@@ -528,14 +528,14 @@ export function HomePage() {
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-4">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B85A20]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-warning">
                     {rec.category_tag || 'Indian Kitchen'}
                   </span>
-                  <h3 className="mt-1 font-display text-base font-bold text-[#351006] group-hover:text-[#E51B23]">
+                  <h3 className="mt-1 font-display text-base font-bold text-textPrimary group-hover:text-accent">
                     {rec.title}
                   </h3>
-                  <p className="mt-1.5 line-clamp-2 text-xs text-[#5A1708]">{rec.summary}</p>
-                  <div className="mt-auto flex items-center gap-3 pt-3 text-[11px] font-medium text-[#7C4A2B]">
+                  <p className="mt-1.5 line-clamp-2 text-xs text-textSecondary">{rec.summary}</p>
+                  <div className="mt-auto flex items-center gap-3 pt-3 text-[11px] font-medium text-textMuted">
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3.5 w-3.5" />
                       {(rec.prep_time_minutes || 15) + (rec.cook_time_minutes || 25)} mins
@@ -553,24 +553,24 @@ export function HomePage() {
       {/* =====================================================================
           7. CUSTOMER TESTIMONIALS & NEWSLETTER
          ===================================================================== */}
-      <section className="bg-[#F9E6C5] py-14">
+      <section className="bg-bg py-14 transition-colors duration-200">
         <div className="mx-auto max-w-[1360px] space-y-12 px-4 sm:px-6 lg:px-8">
           <div>
-            <h2 className="text-center font-display text-2xl font-bold text-[#351006] sm:text-3xl">
+            <h2 className="text-center font-display text-2xl font-bold text-textPrimary sm:text-3xl">
               Loved by Home Cooks Across India
             </h2>
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
               {EVEREST_TESTIMONIALS.map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 shadow-sm"
+                  className="rounded-2xl border border-border bg-surface1 p-6 shadow-sm"
                 >
                   <Quote className="h-6 w-6 text-[#EFAF25]" />
-                  <p className="mt-3 text-sm leading-relaxed text-[#5A1708]">“{t.quote}”</p>
-                  <div className="mt-4 flex items-center justify-between border-t border-[#DFC092] pt-3">
+                  <p className="mt-3 text-sm leading-relaxed text-textSecondary">“{t.quote}”</p>
+                  <div className="mt-4 flex items-center justify-between border-t border-border pt-3">
                     <div>
-                      <p className="text-xs font-bold text-[#351006]">{t.name}</p>
-                      <p className="text-[11px] text-[#7C4A2B]">{t.city}</p>
+                      <p className="text-xs font-bold text-textPrimary">{t.name}</p>
+                      <p className="text-[11px] text-textMuted">{t.city}</p>
                     </div>
                     <div className="flex gap-0.5 text-[#EFAF25]">
                       {Array.from({ length: t.rating }).map((_, idx) => (

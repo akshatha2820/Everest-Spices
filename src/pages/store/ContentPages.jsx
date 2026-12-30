@@ -25,21 +25,21 @@ export function AboutPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-        <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6">
-          <h2 className="font-display text-lg font-bold text-[#351006]">7 Core Spice Ranges</h2>
-          <p className="mt-2 text-xs leading-relaxed text-[#5A1708]">
+        <div className="rounded-2xl border border-border bg-surface1 p-6">
+          <h2 className="font-display text-lg font-bold text-textPrimary">7 Core Spice Ranges</h2>
+          <p className="mt-2 text-xs leading-relaxed text-textSecondary">
             Blended Spices, Pure Spices, Asafoetida (Hing), Exotic Range, Paste, Tasteeto seasonings, and Eazy Chef mixes.
           </p>
         </div>
-        <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6">
-          <h2 className="font-display text-lg font-bold text-[#351006]">FEFO Freshness Control</h2>
-          <p className="mt-2 text-xs leading-relaxed text-[#5A1708]">
+        <div className="rounded-2xl border border-border bg-surface1 p-6">
+          <h2 className="font-display text-lg font-bold text-textPrimary">FEFO Freshness Control</h2>
+          <p className="mt-2 text-xs leading-relaxed text-textSecondary">
             Every stock batch records manufacturing date, expiry date, and quantity so oldest valid stock ships first and expired packs are never sold.
           </p>
         </div>
-        <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6">
-          <h2 className="font-display text-lg font-bold text-[#351006]">Brand Authorization Notice</h2>
-          <p className="mt-2 text-xs leading-relaxed text-[#5A1708]">
+        <div className="rounded-2xl border border-border bg-surface1 p-6">
+          <h2 className="font-display text-lg font-bold text-textPrimary">Brand Authorization Notice</h2>
+          <p className="mt-2 text-xs leading-relaxed text-textSecondary">
             This implementation uses original reference illustrations and clearly marked demonstration content unless authorized by the brand owner.
           </p>
         </div>
@@ -106,28 +106,28 @@ export function ContactPage() {
     <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6 lg:px-8">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-5">
-          <h1 className="font-display text-3xl font-bold text-[#351006]">Contact &amp; Customer Support</h1>
-          <p className="text-sm text-[#5A1708]">
+          <h1 className="font-display text-3xl font-bold text-textPrimary">Contact &amp; Customer Support</h1>
+          <p className="text-sm text-textSecondary">
             Need help with an order, spice batch inquiry, or return request? Reach out to our support desk.
           </p>
-          <div className="space-y-3 rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-5 text-xs text-[#5A1708]">
-            <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-[#E51B23]" /> support@everest-demo.example</p>
-            <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-[#E51B23]" /> Configurable in Admin Website Settings</p>
-            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-[#E51B23]" /> Mumbai, Maharashtra (Default Supply Hub)</p>
+          <div className="space-y-3 rounded-2xl border border-border bg-surface1 p-5 text-xs text-textSecondary">
+            <p className="flex items-center gap-2"><Mail className="h-4 w-4 text-accent" /> support@everest-demo.example</p>
+            <p className="flex items-center gap-2"><Phone className="h-4 w-4 text-accent" /> Configurable in Admin Website Settings</p>
+            <p className="flex items-center gap-2"><MapPin className="h-4 w-4 text-accent" /> Mumbai, Maharashtra (Default Supply Hub)</p>
           </div>
           {!user && (
-            <p className="text-xs text-[#7C4A2B]">
-              Tip: <Link to="/login" className="font-semibold text-[#E51B23] underline">Sign in</Link> before submitting so your ticket links directly to your customer account.
+            <p className="text-xs text-textMuted">
+              Tip: <Link to="/login" className="font-semibold text-accent underline">Sign in</Link> before submitting so your ticket links directly to your customer account.
             </p>
           )}
         </div>
 
-        <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 shadow-sm lg:col-span-7">
+        <div className="rounded-2xl border border-border bg-surface1 p-6 shadow-sm lg:col-span-7">
           {submittedTicket ? (
             <div className="space-y-3 py-6 text-center">
-              <CheckCircle2 className="mx-auto h-10 w-10 text-[#71833B]" />
-              <h2 className="font-display text-xl font-bold text-[#351006]">Ticket Submitted</h2>
-              <p className="text-xs text-[#5A1708]">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-success" />
+              <h2 className="font-display text-xl font-bold text-textPrimary">Ticket Submitted</h2>
+              <p className="text-xs text-textSecondary">
                 Your ticket <span className="font-mono font-bold">{submittedTicket}</span> has been logged with our support team.
               </p>
               <Button size="sm" onClick={() => setSubmittedTicket(null)}>Send Another Message</Button>
@@ -192,22 +192,22 @@ export function FaqPage() {
   return (
     <div className="mx-auto max-w-[900px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
       <div className="text-center">
-        <HelpCircle className="mx-auto h-8 w-8 text-[#E51B23]" />
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#351006]">Frequently Asked Questions</h1>
+        <HelpCircle className="mx-auto h-8 w-8 text-accent" />
+        <h1 className="mt-2 font-display text-3xl font-bold text-textPrimary">Frequently Asked Questions</h1>
       </div>
       <div className="space-y-3">
         {EVEREST_FAQS.map((item, idx) => (
-          <div key={idx} className="overflow-hidden rounded-xl border border-[#DFC092] bg-[#FFF8EC]">
+          <div key={idx} className="overflow-hidden rounded-xl border border-border bg-surface1">
             <button
               type="button"
               onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
-              className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-[#351006]"
+              className="flex w-full items-center justify-between px-5 py-4 text-left text-sm font-semibold text-textPrimary"
             >
               <span>{item.q}</span>
               <ChevronDown className={`h-4 w-4 transition-transform ${openIdx === idx ? 'rotate-180' : ''}`} />
             </button>
             {openIdx === idx && (
-              <div className="border-t border-[#DFC092] px-5 py-4 text-xs leading-relaxed text-[#5A1708]">
+              <div className="border-t border-border px-5 py-4 text-xs leading-relaxed text-textSecondary">
                 {item.a}
               </div>
             )}
@@ -221,16 +221,16 @@ export function FaqPage() {
 function LegalPageShell({ title, updated, sections }) {
   return (
     <div className="mx-auto max-w-[900px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 sm:p-8">
-        <div className="flex items-center gap-2 text-xs font-semibold text-[#71833B]">
+      <div className="rounded-2xl border border-border bg-surface1 p-6 sm:p-8">
+        <div className="flex items-center gap-2 text-xs font-semibold text-success">
           <ShieldCheck className="h-4 w-4" /> Policy Document · Updated {updated}
         </div>
-        <h1 className="mt-2 font-display text-3xl font-bold text-[#351006]">{title}</h1>
+        <h1 className="mt-2 font-display text-3xl font-bold text-textPrimary">{title}</h1>
         <div className="mt-6 space-y-5">
           {sections.map((s) => (
             <section key={s.heading}>
-              <h2 className="font-display text-lg font-bold text-[#5A1708]">{s.heading}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#5A1708] sm:text-sm">{s.body}</p>
+              <h2 className="font-display text-lg font-bold text-textPrimary">{s.heading}</h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-textSecondary sm:text-sm">{s.body}</p>
             </section>
           ))}
         </div>
@@ -316,47 +316,47 @@ export function ReturnPolicyPage() {
 
   return (
     <div className="mx-auto max-w-[960px] space-y-6 px-4 py-10 sm:px-6 lg:px-8">
-      <div className="rounded-2xl border border-[#DFC092] bg-[#FFF8EC] p-6 shadow-sm sm:p-8">
+      <div className="rounded-2xl border border-border bg-surface1 p-6 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#71833B]">
+          <div className="flex items-center gap-2 text-xs font-semibold text-success">
             <ShieldCheck className="h-4 w-4" /> Packaged Food &amp; Spice Consumer Policy · Updated 2026
           </div>
           <Link to="/account/returns">
-            <Button size="sm" className="bg-[#E51B23] text-white hover:bg-[#B85A20]">
+            <Button size="sm">
               Raise Return / Help Request
             </Button>
           </Link>
         </div>
 
-        <h1 className="mt-3 font-display text-3xl font-bold text-[#351006]">
+        <h1 className="mt-3 font-display text-3xl font-bold text-textPrimary">
           Return, Replacement &amp; Refund Policy
         </h1>
-        <p className="mt-2 text-xs leading-relaxed text-[#5A1708] sm:text-sm">
+        <p className="mt-2 text-xs leading-relaxed text-textSecondary sm:text-sm">
           Because spices and blended masalas are sealed packaged food items governed by hygiene, food-safety, and consumer protection standards, opened or used packs are not eligible for return unless found defective, spoiled, or expired upon delivery. Specific claim-window durations are governed by store policy configured by the business owner.
         </p>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#E5CFA9] bg-[#F9E6C5]/40 p-4">
-            <h2 className="font-display text-base font-bold text-[#351006]">1. Damaged or Tampered Product</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5A1708]">
+          <div className="rounded-xl border border-border bg-surface2/60 p-4">
+            <h2 className="font-display text-base font-bold text-textPrimary">1. Damaged or Tampered Product</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-textSecondary">
               If a spice pack arrives torn, crushed, leaking, or with a broken seal, take clear photos of the damaged outer box, inner packet, and batch label, then submit a request from <strong>My Orders &rarr; Return / Refund</strong> for replacement or refund review.
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5CFA9] bg-[#F9E6C5]/40 p-4">
-            <h2 className="font-display text-base font-bold text-[#351006]">2. Wrong Product or Weight Received</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5A1708]">
+          <div className="rounded-xl border border-border bg-surface2/60 p-4">
+            <h2 className="font-display text-base font-bold text-textPrimary">2. Wrong Product or Weight Received</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-textSecondary">
               If you received a different spice variant or pack weight (for example 50g instead of 100g), select the affected item in My Orders and upload an image showing the received pack and invoice.
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5CFA9] bg-[#F9E6C5]/40 p-4">
-            <h2 className="font-display text-base font-bold text-[#351006]">3. Expired Product Complaint</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5A1708]">
+          <div className="rounded-xl border border-border bg-surface2/60 p-4">
+            <h2 className="font-display text-base font-bold text-textPrimary">3. Expired Product Complaint</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-textSecondary">
               Our inventory system enforces FEFO batch allocation and blocks expired batches. In the rare event a packet arrives past its best-before/expiry date, upload a photo of the printed batch/expiry panel for priority replacement or full refund review.
             </p>
           </div>
-          <div className="rounded-xl border border-[#E5CFA9] bg-[#F9E6C5]/40 p-4">
-            <h2 className="font-display text-base font-bold text-[#351006]">4. Missing Item Complaint</h2>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#5A1708]">
+          <div className="rounded-xl border border-border bg-surface2/60 p-4">
+            <h2 className="font-display text-base font-bold text-textPrimary">4. Missing Item Complaint</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-textSecondary">
               If one or more spice packs listed on your order invoice are missing from the delivered parcel, raise a Missing Item request inside My Orders or Contact Support with your Order Number and parcel photo.
             </p>
           </div>
@@ -364,36 +364,36 @@ export function ReturnPolicyPage() {
 
         <div className="mt-6 space-y-4">
           <section>
-            <h2 className="font-display text-lg font-bold text-[#5A1708]">5. Sealed vs. Opened Food Pack Eligibility</h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#5A1708] sm:text-sm">
+            <h2 className="font-display text-lg font-bold text-textPrimary">5. Sealed vs. Opened Food Pack Eligibility</h2>
+            <p className="mt-1 text-xs leading-relaxed text-textSecondary sm:text-sm">
               Unopened, intact, non-tampered items in original packaging may be reviewed per configured store return policy. Opened or partially consumed food packs cannot be accepted for general change-of-mind returns for food-safety compliance, except in verified quality, contamination, wrong-item, or expiry complaints.
             </p>
           </section>
 
           <section>
-            <h2 className="font-display text-lg font-bold text-[#5A1708]">6. Refund Processing &amp; Request Tracking</h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#5A1708] sm:text-sm">
+            <h2 className="font-display text-lg font-bold text-textPrimary">6. Refund Processing &amp; Request Tracking</h2>
+            <p className="mt-1 text-xs leading-relaxed text-textSecondary sm:text-sm">
               Once a return or missing-item claim is verified and approved by our support/admin team, replacements are dispatched or refunds are initiated via Razorpay back to the original payment method (or settled per COD refund instructions). Processing timelines follow bank/payment-gateway settlement rules and your store&apos;s approved policy.
             </p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {workflowStatuses.map((st) => (
-                <div key={st.label} className="rounded-lg border border-[#DFC092] bg-white px-3 py-2">
-                  <p className="text-xs font-bold text-[#351006]">{st.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#7A4B31]">{st.desc}</p>
+                <div key={st.label} className="rounded-lg border border-border bg-surface2/40 px-3 py-2">
+                  <p className="text-xs font-bold text-textPrimary">{st.label}</p>
+                  <p className="mt-0.5 text-[11px] text-textMuted">{st.desc}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="rounded-xl border border-[#DFC092] bg-[#F9E6C5]/60 p-4">
-            <h2 className="font-display text-base font-bold text-[#351006]">7. Customer Support &amp; Grievance Contact</h2>
-            <p className="mt-1 text-xs text-[#5A1708]">
+          <section className="rounded-xl border border-border bg-surface2/70 p-4">
+            <h2 className="font-display text-base font-bold text-textPrimary">7. Customer Support &amp; Grievance Contact</h2>
+            <p className="mt-1 text-xs text-textSecondary">
               Need help with an in-transit order or an urgent food-safety concern? Reach out via our{' '}
-              <Link to="/contact" className="font-semibold text-[#E51B23] underline">
+              <Link to="/contact" className="font-semibold text-accent underline">
                 Customer Support Form
               </Link>{' '}
               or track all active claims in{' '}
-              <Link to="/account/returns" className="font-semibold text-[#E51B23] underline">
+              <Link to="/account/returns" className="font-semibold text-accent underline">
                 Returns &amp; Refunds
               </Link>
               . Support phone/email details match your configured Contact Us page ({env.STORE_SUPPORT_EMAIL || 'configure support email in store settings'}).

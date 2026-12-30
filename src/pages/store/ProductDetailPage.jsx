@@ -463,10 +463,10 @@ export function ProductDetailPage() {
                                 }
                                 className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                                   isSel
-                                    ? 'border-[#351006] bg-[#351006] text-[#EFAF25]'
+                                    ? 'border-accent bg-accent text-accentText shadow-sm'
                                     : !opt.hasStock
                                     ? 'border-border bg-surface2 text-textMuted opacity-70'
-                                    : 'border-[#DFC092] bg-[#FFF8EC] text-[#351006] hover:border-[#C58A43]'
+                                    : 'border-border bg-surface1 text-textPrimary hover:border-borderStrong'
                                 }`}
                               >
                                 {opt.swatchHex && (
@@ -514,13 +514,15 @@ export function ProductDetailPage() {
                           }}
                           className={`inline-flex items-center gap-2 rounded-xl border px-5 py-2.5 text-xs font-bold transition-all ${
                             isSel
-                              ? 'border-[#E51B23] bg-[#351006] text-[#EFAF25] shadow-sm'
-                              : 'border-[#C58A43] bg-[#FFF8EC] text-[#351006] hover:border-[#351006] hover:bg-[#F9E6C5]'
+                              ? 'border-accent bg-accent text-accentText shadow-sm'
+                              : 'border-borderStrong bg-surface1 text-textPrimary hover:border-accent hover:bg-surface2'
                           }`}
                         >
                           <span>{opt.label}</span>
                           {opt.configured && !opt.inStock && (
-                            <span className="text-[10px] font-semibold text-[#E51B23]">(Out of stock)</span>
+                            <span className={`text-[10px] font-semibold ${isSel ? 'text-[#FFF8EC]/90' : 'text-danger'}`}>
+                              (Out of stock)
+                            </span>
                           )}
                         </button>
                       );
