@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 150">
+    <defs>
+      <radialGradient id="sp" cx="45%" cy="35%" r="60%">
+        <stop offset="0%" stop-color="#F7E6B7"/>
+        <stop offset="100%" stop-color="#C9A55A"/>
+      </radialGradient>
+      <linearGradient id="wood" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#6B2B14"/>
+        <stop offset="50%" stop-color="#9A4824"/>
+        <stop offset="100%" stop-color="#5A1708"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="100" cy="122" rx="70" ry="15" fill="#D5AF7A" stroke="#9A6434" stroke-width="2"/>
+    <ellipse cx="100" cy="118" rx="64" ry="11" fill="#E8C99B"/>
+    <path d="M40 76 C40 116, 160 116, 160 76 Z" fill="url(#wood)"/>
+    <ellipse cx="100" cy="76" rx="60" ry="18" fill="#461508"/>
+    <path d="M46 76 Q100 32 154 76 Q100 94 46 76 Z" fill="url(#sp)"/>
+    <ellipse cx="44" cy="96" rx="14" ry="6" transform="rotate(-20 44 96)" fill="#71833B"/>
+    <path d="M62 72 Q100 40 138 72 Q105 84 62 72 Z" fill="#F7E6B7"/>
+      <path d="M85 55 Q102 42 118 56" fill="none" stroke="#FFF8EC" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+  </svg>

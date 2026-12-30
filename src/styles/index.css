@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   EVEREST SPICES DESIGN TOKENS
+   Strict Indian Spices Palette:
+   - Deep Spice Brown: #351006
+   - Dark Chilli Brown: #5A1708
+   - Turmeric Gold: #EFAF25
+   - Everest Red: #E51B23
+   - Cream Beige: #F9E6C5
+   - Warm White: #FFF8EC
+   - Leaf Green: #71833B
+   - Terracotta: #B85A20
+   - Spice Copper: #C58A43
+   ========================================================================== */
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --color-bg: #F9E6C5;
+  --color-surface-1: #FFF8EC;
+  --color-surface-2: #F9E6C5;
+  --color-surface-3: #F1D7AC;
+  --color-border: #DFC092;
+  --color-border-strong: #C58A43;
+  --color-text-primary: #351006;
+  --color-text-secondary: #5A1708;
+  --color-text-muted: #7C4A2B;
+  --color-accent: #E51B23;
+  --color-accent-hover: #C8141B;
+  --color-accent-soft: #FCE5DC;
+  --color-accent-text: #FFF8EC;
+  --color-success: #71833B;
+  --color-warning: #B85A20;
+  --color-danger: #E51B23;
+  --color-info: #C58A43;
+  --color-gold: #EFAF25;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #260B04;
+  --color-surface-1: #351006;
+  --color-surface-2: #481508;
+  --color-surface-3: #5A1708;
+  --color-border: #783319;
+  --color-border-strong: #C58A43;
+  --color-text-primary: #FFF8EC;
+  --color-text-secondary: #F9E6C5;
+  --color-text-muted: #D5AF7A;
+  --color-accent: #E51B23;
+  --color-accent-hover: #C8141B;
+  --color-accent-soft: #4F140A;
+  --color-accent-text: #FFF8EC;
+  --color-success: #8AA14A;
+  --color-warning: #EFAF25;
+  --color-danger: #F04B52;
+  --color-info: #C58A43;
+  --color-gold: #EFAF25;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text-primary);
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid #EFAF25;
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Spice Hero Radial Gradient & Subtle Scrollbar */
+.spice-hero-bg {
+  background: radial-gradient(circle at 65% 42%, #7D2A0D 0%, #5A1708 38%, #351006 78%, #210903 100%);
+}
+
+.spice-bestseller-bg {
+  background: radial-gradient(circle at 50% 10%, #6B1D0A 0%, #5A1708 45%, #3B0F05 100%);
+}
+
+.spice-wave-top {
+  background-color: #F9E6C5;
+}

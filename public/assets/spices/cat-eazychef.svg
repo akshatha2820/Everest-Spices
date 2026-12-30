@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 260">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#FFF2D9" />
+      <stop offset="100%" stop-color="#F9E6C5" />
+    </radialGradient>
+    <linearGradient id="coasterTop" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#DFBA84" />
+      <stop offset="50%" stop-color="#F1D5A6" />
+      <stop offset="100%" stop-color="#CFA46B" />
+    </linearGradient>
+    <linearGradient id="coasterRim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A87442" />
+      <stop offset="50%" stop-color="#C9965E" />
+      <stop offset="100%" stop-color="#8C5D30" />
+    </linearGradient>
+    <linearGradient id="hatBody" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#E7DEC8" />
+      <stop offset="35%" stop-color="#FFFDF8" />
+      <stop offset="70%" stop-color="#F7F0E2" />
+      <stop offset="100%" stop-color="#D9CEB6" />
+    </linearGradient>
+    <radialGradient id="hatPuff" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="65%" stop-color="#F4ECE0" />
+      <stop offset="100%" stop-color="#DDD1BC" />
+    </radialGradient>
+    <filter id="softShadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="6" />
+      <feOffset dx="0" dy="8" />
+      <feComponentTransfer><feFuncA type="linear" slope="0.28"/></feComponentTransfer>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect width="320" height="260" fill="url(#bgGlow)" />
+  <ellipse cx="160" cy="216" rx="92" ry="18" fill="#5A1708" opacity="0.16" />
+  <g filter="url(#softShadow)">
+    <path d="M72 192 C72 214, 248 214, 248 192 L248 202 C248 224, 72 224, 72 202 Z" fill="url(#coasterRim)" />
+    <ellipse cx="160" cy="192" rx="88" ry="20" fill="url(#coasterTop)" stroke="#BE8D56" stroke-width="1.5" />
+    <ellipse cx="160" cy="188" rx="60" ry="11" fill="#8C5D30" opacity="0.24" />
+    <path d="M104 114 L106 184 Q160 198 214 184 L216 114 Z" fill="url(#hatBody)" stroke="#D4C7AF" stroke-width="1.5" />
+    <path d="M126 118 L127 187 M148 118 L148 190 M172 118 L172 190 M194 118 L193 187" stroke="#E0D5BF" stroke-width="2" />
+    <path d="M105 168 Q160 181 215 168" fill="none" stroke="#CFC2A8" stroke-width="2" />
+    <circle cx="116" cy="96" r="34" fill="url(#hatPuff)" />
+    <circle cx="204" cy="96" r="34" fill="url(#hatPuff)" />
+    <circle cx="160" cy="78" r="42" fill="url(#hatPuff)" />
+    <circle cx="132" cy="84" r="30" fill="url(#hatPuff)" />
+    <circle cx="188" cy="84" r="30" fill="url(#hatPuff)" />
+  </g>
+</svg>
