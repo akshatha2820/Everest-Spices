@@ -38,7 +38,7 @@ export function Input({ id, label, required, error, helper, className = '', ...p
   );
 }
 
-export function Select({ id, label, required, error, helper, className = '', children, ...props }) {
+export function Select({ id, label, required, error, helper, className = '', options, children, ...props }) {
   return (
     <FieldWrapper id={id} label={label} required={required} error={error} helper={helper}>
       <select
@@ -50,6 +50,13 @@ export function Select({ id, label, required, error, helper, className = '', chi
         } ${className}`}
         {...props}
       >
+        {Array.isArray(options)
+          ? options.map((opt) => (
+              <option key={String(opt.value)} value={opt.value} disabled={opt.disabled}>
+                {opt.label ?? opt.value}
+              </option>
+            ))
+          : null}
         {children}
       </select>
     </FieldWrapper>

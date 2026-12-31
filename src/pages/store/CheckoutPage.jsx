@@ -68,9 +68,9 @@ export function CheckoutPage() {
   const [placingOrder, setPlacingOrder] = useState(false);
   const [idempotencyKey] = useState(() => crypto.randomUUID());
 
-  const loadAddressesAndConfig = useCallback(async () => {
+  const loadAddressesAndConfig = useCallback(async ({ showSkeleton = false } = {}) => {
     if (!supabase || !user) return;
-    setLoadingAddresses(true);
+    if (showSkeleton) setLoadingAddresses(true);
     try {
       const [addrRes, wsRes] = await Promise.all([
         supabase
@@ -91,9 +91,12 @@ export function CheckoutPage() {
       if (addrRes.error) throw addrRes.error;
       const addrList = addrRes.data || [];
       setAddresses(addrList);
-      if (addrList.length > 0 && !selectedAddressId) {
-        const def = addrList.find((a) => a.is_default) || addrList[0];
-        setSelectedAddressId(def.id);
+      if (addrList.length > 0) {
+        setSelectedAddressId((curr) => {
+          if (curr && addrList.some((a) => a.id === curr)) return curr;
+          const def = addrList.find((a) => a.is_default) || addrList[0];
+          return def.id;
+        });
       }
 
       if (wsRes.data) {
@@ -107,10 +110,10 @@ export function CheckoutPage() {
     } finally {
       setLoadingAddresses(false);
     }
-  }, [user, selectedAddressId, toast]);
+  }, [user, toast]);
 
   useEffect(() => {
-    loadAddressesAndConfig();
+    loadAddressesAndConfig({ showSkeleton: true });
   }, [loadAddressesAndConfig]);
 
   const selectedAddress = addresses.find((a) => a.id === selectedAddressId) || null;
@@ -662,7 +665,13 @@ export function CheckoutPage() {
               )}
               <div className="flex justify-between text-textSecondary">
                 <span>Shipping</span>
-                <span>{totals.shippingAmount > 0 ? formatINR(totals.shippingAmount) : '₹0.00'}</span>
+                <span>
+                  {!serverPricing && selectedAddressId
+                    ? 'Calculated on submit'
+                    : totals.shippingAmount > 0
+                    ? formatINR(totals.shippingAmount)
+                    : '₹0.00'}
+                </span>
               </div>
               {totals.shippingTaxAmount > 0 && (
                 <div className="flex justify-between text-xs text-textSecondary">

@@ -311,6 +311,12 @@ export async function fetchCatalogProducts({
     if (categoryId) {
       items = items.filter((p) => p.category_id === categoryId || p.categories?.slug === categoryId);
     }
+    if (subcategoryId) {
+      items = items.filter((p) => p.subcategory_id === subcategoryId);
+    }
+    if (Array.isArray(brandIds) && brandIds.length > 0) {
+      items = items.filter((p) => brandIds.includes(p.brand_id));
+    }
     if (minPrice !== '' && Number.isFinite(Number(minPrice))) {
       items = items.filter((p) => Number(p.selling_price) >= Number(minPrice));
     }
@@ -341,8 +347,9 @@ export async function fetchCatalogProducts({
     .eq('moderation_status', 'approved')
     .eq('is_archived', false);
 
-  if (search.trim()) {
-    const pattern = `%${search.trim()}%`;
+  const sanitizedSearch = search.replace(/[,()*]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (sanitizedSearch) {
+    const pattern = `%${sanitizedSearch}%`;
     query = query.or(`title.ilike.${pattern},summary.ilike.${pattern},sku.ilike.${pattern}`);
   }
   if (categoryId) query = query.eq('category_id', categoryId);

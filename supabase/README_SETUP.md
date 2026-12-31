@@ -9,7 +9,11 @@
    4. `database_phase4_delivery_migration.sql`
    5. `database_phase5_payments_gst_invoices.sql`
    6. `database_phase6_everest_grocery_batches.sql` *(adds batch-wise FEFO, expiry blocking, purchase orders, returns, recipes)*
-   7. `database_everest_seed.sql` *(seeds the 7 Everest categories, spice products, HSN/GST presets, sample pincodes & recipes)*
+   7. `database_phase7_unify_admin_role.sql` *(unifies admin role permissions)*
+   8. `database_phase8_everest_pack_variants_returns.sql` *(adds 50g/100g variants, return-evidence bucket & statuses)*
+   9. `database_phase9_fix_cod.sql` *(adds COD switching RPC & default COD configuration)*
+   10. `database_phase10_security_and_fixes.sql` *(hardens SECURITY DEFINER RPC execute grants)*
+   11. `database_everest_seed.sql` *(seeds the 7 Everest categories, spice products, HSN/GST presets, sample pincodes & recipes)*
 3. Create your first Super Admin account in **Authentication -> Users -> Add User**, then promote it via SQL Editor:
    ```sql
    INSERT INTO public.user_roles (user_id, role_id, is_active)

@@ -474,7 +474,7 @@ export function WebsiteSettingsPage() {
                 value={form.shipping_sac_code}
                 onChange={(e) => setForm({ ...form, shipping_sac_code: e.target.value })}
               />
-              <div className="flex flex-col gap-3 sm:col-span-3">
+              <div className="flex flex-col gap-3 sm:col-span-2 lg:col-span-3">
                 <Checkbox
                   id="ws-ship-tax-enabled"
                   label="Apply GST on shipping charges"
@@ -490,7 +490,7 @@ export function WebsiteSettingsPage() {
                   onChange={(e) => setForm({ ...form, invoice_fy_aware: e.target.checked })}
                 />
               </div>
-              <div className="sm:col-span-3">
+              <div className="sm:col-span-2 lg:col-span-3">
                 <Textarea
                   id="ws-inv-terms"
                   label="Invoice Legal Declaration / Terms"

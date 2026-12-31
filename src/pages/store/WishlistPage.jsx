@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag, Trash2 } from 'lucide-react';
+import { getVariantAvailableStock } from '../../features/store/storeService';
 import { useWishlist } from '../../hooks/useWishlist';
 import { useCart } from '../../hooks/useCart';
 import { formatINR } from '../../lib/formatters';
@@ -16,10 +17,7 @@ export function WishlistPage() {
     const variant =
       prod.activeVariants.find((v) => v.id === wishItem.variant_id) || prod.defaultVariant;
     const stock = variant
-      ? (variant.inventory_balances || []).reduce(
-          (s, b) => s + Math.max(0, Number(b.quantity_on_hand || 0) - Number(b.reserved_quantity || 0)),
-          0
-        )
+      ? getVariantAvailableStock(variant)
       : prod.inStock
       ? 50
       : 0;
@@ -71,6 +69,11 @@ export function WishlistPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((w) => {
             const p = w.productSummary;
+            const variant =
+              p.activeVariants.find((v) => v.id === w.variant_id) || p.defaultVariant;
+            const stock = variant ? getVariantAvailableStock(variant) : p.inStock ? 50 : 0;
+            const inStock = variant ? stock > 0 : p.inStock;
+            const displayPrice = Number(variant?.selling_price ?? p.selling_price ?? 0);
             return (
               <div
                 key={w.id}
@@ -98,17 +101,17 @@ export function WishlistPage() {
                   </Link>
                   <div className="mt-2 flex items-center justify-between">
                     <span className="font-display text-base font-bold tabular-nums">
-                      {formatINR(p.selling_price)}
+                      {formatINR(displayPrice)}
                     </span>
-                    <Badge tone={p.inStock ? 'success' : 'danger'}>
-                      {p.inStock ? 'In Stock' : 'Out of Stock'}
+                    <Badge tone={inStock ? 'success' : 'danger'}>
+                      {inStock ? 'In Stock' : 'Out of Stock'}
                     </Badge>
                   </div>
                   <div className="mt-auto flex gap-2 pt-4">
                     <Button
                       size="sm"
                       className="flex-1"
-                      disabled={!p.inStock}
+                      disabled={!inStock}
                       onClick={() => handleMoveToCart(w)}
                     >
                       <span className="inline-flex items-center gap-1.5">

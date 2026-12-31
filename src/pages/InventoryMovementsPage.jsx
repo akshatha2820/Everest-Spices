@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
 import { formatDateTime } from '../lib/formatters';
@@ -9,6 +9,8 @@ import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 
 export function InventoryMovementsPage() {
+  const { pathname } = useLocation();
+  const isStaffPortal = pathname.startsWith('/staff');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -122,11 +124,11 @@ export function InventoryMovementsPage() {
         title="Stock Movement Ledger"
         subtitle="Immutable chronological audit of every inventory balance change."
         breadcrumbs={[
-          { label: 'Inventory', to: '/admin/inventory' },
+          { label: 'Inventory', to: isStaffPortal ? '/staff/inventory' : '/admin/inventory' },
           { label: 'Movements' },
         ]}
         actions={
-          <Link to="/admin/inventory">
+          <Link to={isStaffPortal ? '/staff/inventory' : '/admin/inventory'}>
             <Button variant="secondary" size="sm">
               <span className="inline-flex items-center gap-1.5">
                 <ArrowLeft className="h-4 w-4" /> Stock Overview

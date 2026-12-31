@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { env, getAuthRedirectUrl } from '../config/env';
 import { createEphemeralAuthClient, supabase } from '../lib/supabase';
 import { isValidEmail, sanitizeNextPath } from '../lib/validators';
@@ -21,8 +21,11 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [authError, setAuthError] = useState(null);
   const [recoveryRequested, setRecoveryRequested] = useState(false);
+  const authSeqRef = useRef(0);
+  const activeUserIdRef = useRef(null);
 
   const clearAuthState = useCallback(() => {
+    activeUserIdRef.current = null;
     setProfile(null);
     setRoleCode(null);
     setRoleName(null);
@@ -32,14 +35,19 @@ export function AuthProvider({ children }) {
   }, []);
 
   const loadAuthorization = useCallback(
-    async (user) => {
+    async (user, { silent = false } = {}) => {
+      const seq = ++authSeqRef.current;
+
       if (!user || !supabase) {
         clearAuthState();
         setLoading(false);
         return;
       }
 
-      setLoading(true);
+      const isSameUser = activeUserIdRef.current === user.id;
+      if (!silent || !isSameUser) {
+        setLoading(true);
+      }
       setAuthError(null);
 
       try {
@@ -53,6 +61,7 @@ export function AuthProvider({ children }) {
               .maybeSingle(),
           ]);
 
+        if (seq !== authSeqRef.current) return;
         if (profileErr) throw profileErr;
         if (roleErr) throw roleErr;
 
@@ -66,6 +75,7 @@ export function AuthProvider({ children }) {
           Boolean(roleRecord?.is_admin_tier) || ADMIN_ROLE_CODES.includes(resolvedCode);
         const isStaffTier = STAFF_ROLE_CODES.includes(resolvedCode);
 
+        activeUserIdRef.current = user.id;
         setProfile(profileData || { id: user.id, email: user.email, full_name: '' });
         setRoleCode(resolvedCode);
         setRoleName(roleRecord?.name || resolvedCode);
@@ -92,6 +102,7 @@ export function AuthProvider({ children }) {
             .eq('user_id', user.id),
         ]);
 
+        if (seq !== authSeqRef.current) return;
         if (rpRes.error) throw rpRes.error;
 
         const allCodes = (allPermsRes.data || []).map((p) => p.code);
@@ -119,10 +130,13 @@ export function AuthProvider({ children }) {
           })
         );
       } catch (err) {
+        if (seq !== authSeqRef.current) return;
         setAuthError(err.message || 'Failed to verify account authorization.');
         clearAuthState();
       } finally {
-        setLoading(false);
+        if (seq === authSeqRef.current) {
+          setLoading(false);
+        }
       }
     },
     [clearAuthState]
@@ -151,7 +165,8 @@ export function AuthProvider({ children }) {
         setRecoveryRequested(false);
       }
       setSession(nextSession);
-      loadAuthorization(nextSession?.user ?? null);
+      const isBackgroundRefresh = event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED';
+      loadAuthorization(nextSession?.user ?? null, { silent: isBackgroundRefresh });
     });
 
     return () => {

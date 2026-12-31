@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -260,8 +260,14 @@ export function AdminUsersPage() {
           .order('created_at', { ascending: false })
           .limit(10),
       ]);
+      if (logsRes.error) throw logsRes.error;
+      if (tasksRes.error) throw tasksRes.error;
       setActivityLogs(logsRes.data || []);
       setAssignedTasks(tasksRes.data || []);
+    } catch (err) {
+      toast.error('Failed to load staff activity', getErrorMessage(err));
+      setActivityLogs([]);
+      setAssignedTasks([]);
     } finally {
       setLoadingActivity(false);
     }
@@ -373,11 +379,18 @@ export function AdminUsersPage() {
     },
   ];
 
-  const assignableRoles = roles.filter((role) =>
-    isSuperAdmin ? role.code !== 'seller' : !role.is_admin_tier && role.code !== 'seller'
+  const assignableRoles = useMemo(
+    () =>
+      roles.filter((role) =>
+        isSuperAdmin ? role.code !== 'seller' : !role.is_admin_tier && role.code !== 'seller'
+      ),
+    [roles, isSuperAdmin]
   );
 
-  const staffCreateRoles = assignableRoles.filter((role) => role.code !== 'customer');
+  const staffCreateRoles = useMemo(
+    () => assignableRoles.filter((role) => role.code !== 'customer'),
+    [assignableRoles]
+  );
 
   const openCreateModal = useCallback(() => {
     const defaultRole =
@@ -467,13 +480,14 @@ export function AdminUsersPage() {
       if (roleErr) throw roleErr;
 
       if (phone || fullName) {
-        await supabase
+        const { error: profErr } = await supabase
           .from('profiles')
           .update({
             full_name: fullName,
             phone: phone || null,
           })
           .eq('id', createdUser.id);
+        if (profErr) throw profErr;
       }
 
       await recordAdminActivity('staff_account.created', 'profile', createdUser.id, {

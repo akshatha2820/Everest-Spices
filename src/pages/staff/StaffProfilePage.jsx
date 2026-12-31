@@ -196,11 +196,11 @@ export function StaffProfilePage() {
                 <div className="space-y-1">
                   {overrides.map((ov) => (
                     <div
-                      key={ov.id || ov.permission_code}
+                      key={`${ov.code}-${ov.effect}`}
                       className="flex items-center justify-between rounded border border-border bg-surface2 px-2.5 py-1.5"
                     >
                       <span className="font-mono text-[11px] text-textPrimary">
-                        {ov.permission_code || ov.permissions?.code}
+                        {ov.code}
                       </span>
                       <Badge tone={ov.effect === 'deny' ? 'danger' : 'success'}>{ov.effect}</Badge>
                     </div>

@@ -70,20 +70,22 @@ export function ReturnRequestPage() {
       setDeliveredOrders(list);
       setRequests(reqs || []);
       if (list.length > 0) {
-        const chosenOrder = list.find((o) => o.id === (preselectedOrderId || form.order_id)) || list[0];
-        const firstItem = chosenOrder?.order_items?.[0]?.id || '';
-        setForm((f) => ({
-          ...f,
-          order_id: f.order_id || chosenOrder.id,
-          order_item_id: f.order_item_id || firstItem,
-        }));
+        setForm((f) => {
+          const chosenOrder = list.find((o) => o.id === (preselectedOrderId || f.order_id)) || list[0];
+          const firstItem = chosenOrder?.order_items?.[0]?.id || '';
+          return {
+            ...f,
+            order_id: f.order_id || chosenOrder.id,
+            order_item_id: f.order_item_id || firstItem,
+          };
+        });
       }
     } catch (err) {
       toast.error('Failed to load return data', getErrorMessage(err));
     } finally {
       setLoading(false);
     }
-  }, [user, preselectedOrderId, form.order_id, toast]);
+  }, [user, preselectedOrderId, toast]);
 
   useEffect(() => {
     loadData();

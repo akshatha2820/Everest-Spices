@@ -15,15 +15,31 @@ export function OrderSuccessPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!supabase || !orderId) return;
+    if (!supabase || !orderId) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    setLoading(true);
     Promise.all([
       supabase.from('orders').select('*, order_items(*)').eq('id', orderId).maybeSingle(),
       fetchOrderInvoice(orderId).catch(() => null),
-    ]).then(([ordRes, inv]) => {
-      setOrder(ordRes.data || null);
-      setInvoice(inv || null);
-      setLoading(false);
-    });
+    ])
+      .then(([ordRes, inv]) => {
+        if (!active) return;
+        setOrder(ordRes?.data || null);
+        setInvoice(inv || null);
+      })
+      .catch(() => {
+        if (!active) return;
+        setOrder(null);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [orderId]);
 
   if (loading) {

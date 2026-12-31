@@ -1,6 +1,6 @@
 const TONE_MAP = {
   neutral: 'bg-surface3 text-textSecondary border-border',
-  accent: 'bg-accentSoft text-accent border-accent/30',
+  accent: 'bg-accentSoft text-danger border-danger/35',
   success: 'bg-success/15 text-success border-success/30',
   warning: 'bg-warning/15 text-warning border-warning/30',
   danger: 'bg-danger/15 text-danger border-danger/30',

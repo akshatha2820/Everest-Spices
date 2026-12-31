@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Banknote, CreditCard, FileDown, Package, RefreshCw, RotateCcw, ShoppingCart } from 'lucide-react';
+import { getVariantAvailableStock } from '../../features/store/storeService';
 import { useAuth } from '../../hooks/useAuth';
 import { useCart } from '../../hooks/useCart';
 import { useToast } from '../../hooks/useToast';
@@ -231,19 +232,77 @@ function CustomerOrderDetailView({ orderId, userId }) {
     if (!items.length) return;
     setReordering(true);
     let added = 0;
+    let skipped = 0;
     try {
+      const productIds = [...new Set(items.map((it) => it.product_id).filter(Boolean))];
+      let productMap = {};
+      if (supabase && productIds.length > 0) {
+        const { data: liveProds } = await supabase
+          .from('products')
+          .select(
+            'id, status, moderation_status, is_archived, product_variants(id, is_active, is_archived, inventory_balances(quantity_on_hand, reserved_quantity), inventory_batches(id, expiry_date, quantity_on_hand, reserved_quantity, status))'
+          )
+          .in('id', productIds);
+        productMap = Object.fromEntries((liveProds || []).map((p) => [p.id, p]));
+      }
+
       for (const it of items) {
-        if (!it.product_id) continue;
+        if (!it.product_id) {
+          skipped += 1;
+          continue;
+        }
+        const liveProd = productMap[it.product_id];
+        if (
+          liveProd &&
+          (liveProd.status !== 'active' ||
+            liveProd.moderation_status !== 'approved' ||
+            liveProd.is_archived)
+        ) {
+          skipped += 1;
+          continue;
+        }
+
+        let liveMaxStock = 50;
+        if (liveProd) {
+          const allVariants = liveProd.product_variants || [];
+          if (it.variant_id) {
+            const matchedVar = allVariants.find((v) => v.id === it.variant_id);
+            if (!matchedVar || !matchedVar.is_active || matchedVar.is_archived) {
+              skipped += 1;
+              continue;
+            }
+            liveMaxStock = getVariantAvailableStock(matchedVar);
+          } else if (allVariants.length > 0) {
+            liveMaxStock = Math.max(
+              0,
+              ...allVariants
+                .filter((v) => v.is_active && !v.is_archived)
+                .map((v) => getVariantAvailableStock(v))
+            );
+          }
+        }
+
+        if (liveMaxStock <= 0) {
+          skipped += 1;
+          continue;
+        }
+
         const ok = await addItem({
           productId: it.product_id,
           variantId: it.variant_id || null,
-          quantity: it.quantity || 1,
-          maxStock: 50,
+          quantity: Math.min(liveMaxStock, Number(it.quantity || 1)),
+          maxStock: liveMaxStock,
         });
         if (ok) added += 1;
+        else skipped += 1;
       }
-      if (added > 0) {
+
+      if (added > 0 && skipped > 0) {
+        toast.warning(`Reordered ${added} item(s); ${skipped} unavailable item(s) skipped`);
+      } else if (added > 0) {
         toast.success(`Added ${added} item(s) to cart for reorder`);
+      } else if (skipped > 0) {
+        toast.warning('Items unavailable', 'None of the items in this order are currently in stock.');
       }
     } finally {
       setReordering(false);

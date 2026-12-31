@@ -83,12 +83,18 @@ export function StaffSupportPage() {
     setTicketAssignee(ticket.assigned_to || '');
     setReplyText('');
     setIsInternalNote(false);
-    const { data } = await supabase
-      .from('support_ticket_messages')
-      .select('*, sender:profiles(full_name, email)')
-      .eq('ticket_id', ticket.id)
-      .order('created_at', { ascending: true });
-    setMessages(data || []);
+    try {
+      const { data, error: msgErr } = await supabase
+        .from('support_ticket_messages')
+        .select('*, sender:profiles(full_name, email)')
+        .eq('ticket_id', ticket.id)
+        .order('created_at', { ascending: true });
+      if (msgErr) throw msgErr;
+      setMessages(data || []);
+    } catch (err) {
+      toast.error('Failed to load ticket messages', getErrorMessage(err));
+      setMessages([]);
+    }
   };
 
   const handleCreateTicket = async (e) => {
@@ -112,12 +118,13 @@ export function StaffSupportPage() {
         .single();
       if (tErr) throw tErr;
 
-      await supabase.from('support_ticket_messages').insert({
+      const { error: msgErr } = await supabase.from('support_ticket_messages').insert({
         ticket_id: created.id,
         sender_id: user.id,
         is_internal_note: false,
         message: newTicket.initial_message.trim(),
       });
+      if (msgErr) throw msgErr;
 
       await recordAdminActivity('support_ticket.created', 'support_ticket', created.id, {
         ticket_number: ticketNumber,
@@ -151,7 +158,7 @@ export function StaffSupportPage() {
         internal: isInternalNote,
       });
       setReplyText('');
-      openTicketDetail(activeTicket);
+      await openTicketDetail(activeTicket);
     } catch (err) {
       toast.error('Reply failed', getErrorMessage(err));
     } finally {

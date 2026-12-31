@@ -180,7 +180,9 @@ export function CartProvider({ children }) {
         }, 0)
         .toFixed(2)
     );
-    const hasUnavailableItems = enrichedItems.some((i) => !i.isSellable);
+    const hasUnavailableItems = enrichedItems.some(
+      (i) => !i.isSellable || i.quantity > i.availableStock
+    );
     return {
       itemCount,
       mrpTotal,
@@ -323,9 +325,20 @@ export function CartProvider({ children }) {
     async (itemId, nextQuantity) => {
       if (!user || !supabase || !env.isConfigured) {
         toast.error('Sign in required', 'Log in to update your shopping cart.');
-        return;
+        return false;
       }
-      const qty = Math.max(0, Math.min(50, Number(nextQuantity || 0)));
+      const existingItem = enrichedItems.find((i) => i.id === itemId);
+      const maxAllowed = existingItem
+        ? Math.min(50, Math.max(0, existingItem.availableStock))
+        : 50;
+      const requestedQty = Math.max(0, Math.min(50, Number(nextQuantity || 0)));
+      const qty =
+        requestedQty === 0
+          ? 0
+          : existingItem && requestedQty > existingItem.quantity && maxAllowed > 0
+          ? Math.min(requestedQty, maxAllowed)
+          : requestedQty;
+
       try {
         if (qty === 0) {
           const { error } = await supabase.from('cart_items').delete().eq('id', itemId);
@@ -338,17 +351,21 @@ export function CartProvider({ children }) {
           if (error) throw error;
         }
         await loadCart();
+        return true;
       } catch (err) {
         toast.error('Failed to update quantity', getErrorMessage(err));
+        return false;
       }
     },
-    [user, loadCart, toast]
+    [user, enrichedItems, loadCart, toast]
   );
 
   const removeItem = useCallback(
     async (itemId) => {
-      await updateQuantity(itemId, 0);
-      toast.info('Removed from cart');
+      const removed = await updateQuantity(itemId, 0);
+      if (removed) {
+        toast.info('Removed from cart');
+      }
     },
     [updateQuantity, toast]
   );

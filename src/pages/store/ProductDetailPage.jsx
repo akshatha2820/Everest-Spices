@@ -101,16 +101,23 @@ export function ProductDetailPage() {
     [product]
   );
 
-  const selectedWeightOpt = useMemo(
-    () => weightBundle.options.find((o) => o.key === selectedWeightKey) || null,
-    [weightBundle.options, selectedWeightKey]
+  const attributeAxes = useMemo(
+    () => buildVariantAttributeAxes(product?.activeVariants || []),
+    [product]
   );
 
-  const isSelectedWeightConfigured = selectedWeightOpt ? selectedWeightOpt.configured : true;
+  const usesAttributeAxes = Boolean(product && attributeAxes.length > 0 && product.activeVariants.length > 1);
+
+  const selectedWeightOpt = useMemo(
+    () => (usesAttributeAxes ? null : weightBundle.options.find((o) => o.key === selectedWeightKey) || null),
+    [usesAttributeAxes, weightBundle.options, selectedWeightKey]
+  );
+
+  const isSelectedWeightConfigured = usesAttributeAxes || (selectedWeightOpt ? selectedWeightOpt.configured : true);
 
   const selectedVariant = useMemo(() => {
     if (!product) return null;
-    if (selectedWeightOpt) {
+    if (!usesAttributeAxes && selectedWeightOpt) {
       return selectedWeightOpt.configured ? selectedWeightOpt.variant : null;
     }
     return (
@@ -118,7 +125,7 @@ export function ProductDetailPage() {
       product.defaultVariant ||
       null
     );
-  }, [product, selectedVariantId, selectedWeightOpt]);
+  }, [product, usesAttributeAxes, selectedVariantId, selectedWeightOpt]);
 
   const variantImages = useMemo(() => {
     if (!product) return [];
@@ -127,11 +134,6 @@ export function ProductDetailPage() {
     const general = product.sortedImages.filter((i) => !i.variant_id);
     return specific.length > 0 ? [...specific, ...general] : product.sortedImages;
   }, [product, selectedVariant]);
-
-  const attributeAxes = useMemo(
-    () => buildVariantAttributeAxes(product?.activeVariants || []),
-    [product]
-  );
 
   const selectedAttributeMap = useMemo(() => {
     const map = {};
@@ -174,11 +176,7 @@ export function ProductDetailPage() {
         return key === oKey;
       });
 
-    const hasStock = (v) =>
-      (v.inventory_balances || []).reduce(
-        (s, b) => s + Math.max(0, Number(b.quantity_on_hand || 0) - Number(b.reserved_quantity || 0)),
-        0
-      ) > 0;
+    const hasStock = (v) => getVariantAvailableStock(v) > 0;
 
     // 1. Exact match for all currently selected attribute axes
     const exactAll = product.activeVariants.filter((v) =>
@@ -374,7 +372,7 @@ export function ProductDetailPage() {
         <div className="space-y-5 lg:col-span-6">
           <div>
             {product.categories && (
-              <span className="text-xs font-semibold uppercase tracking-wider text-spiceCopper">
+              <span className="text-xs font-semibold uppercase tracking-wider text-warning">
                 {product.categories.name}
               </span>
             )}
@@ -713,7 +711,7 @@ export function ProductDetailPage() {
                         {rev.rating} <Star className="h-3 w-3 fill-gold" />
                       </span>
                       <span className="text-sm font-semibold text-textPrimary">
-                        {rev.title || rev.reviewer_name}
+                        {rev.title || rev.profiles?.full_name || rev.reviewer_name || 'Customer Review'}
                       </span>
                       {rev.is_verified_purchase && (
                         <Badge tone="success">
@@ -724,7 +722,9 @@ export function ProductDetailPage() {
                     <span className="text-xs text-textMuted">{formatDate(rev.created_at)}</span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-textSecondary">{rev.comment}</p>
-                  <p className="mt-1 text-[11px] text-textMuted">By {rev.reviewer_name}</p>
+                  <p className="mt-1 text-[11px] text-textMuted">
+                    By {rev.profiles?.full_name || rev.reviewer_name || 'Verified Customer'}
+                  </p>
                 </li>
               ))}
             </ul>

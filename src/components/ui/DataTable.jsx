@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import { Button } from './Button';
 import { EmptyState, ErrorBanner, LoadingSkeleton } from './StateViews';
@@ -27,6 +28,12 @@ export function DataTable({
   rowKey = 'id',
 }) {
   const totalPages = Math.max(1, Math.ceil((totalCount || rows.length) / pageSize));
+
+  useEffect(() => {
+    if (!loading && onPageChange && page > totalPages) {
+      onPageChange(totalPages);
+    }
+  }, [loading, onPageChange, page, totalPages]);
 
   return (
     <div className="rounded-xl border border-border bg-surface1">

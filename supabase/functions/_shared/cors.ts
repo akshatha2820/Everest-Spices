@@ -1,4 +1,4 @@
-const DEFAULT_PRODUCTION_ORIGIN = 'https://trendzo-brown.vercel.app';
+const DEFAULT_PRODUCTION_ORIGIN = 'https://everest-spices-theta.vercel.app';
 
 export function normalizeOrigin(url?: string | null): string {
   if (!url) return '';
@@ -6,9 +6,14 @@ export function normalizeOrigin(url?: string | null): string {
 }
 
 export function getAllowedOrigins(): string[] {
-  const configured = normalizeOrigin(
-    Deno.env.get('ALLOWED_ORIGIN') || Deno.env.get('VITE_APP_URL') || DEFAULT_PRODUCTION_ORIGIN
-  );
+  const configuredList = (
+    Deno.env.get('ALLOWED_ORIGIN') ||
+    Deno.env.get('VITE_APP_URL') ||
+    DEFAULT_PRODUCTION_ORIGIN
+  )
+    .split(',')
+    .map((s) => normalizeOrigin(s))
+    .filter(Boolean);
   const extra = (Deno.env.get('ALLOWED_ORIGINS') || '')
     .split(',')
     .map((s) => normalizeOrigin(s))
@@ -16,7 +21,7 @@ export function getAllowedOrigins(): string[] {
 
   return Array.from(
     new Set([
-      configured,
+      ...configuredList,
       ...extra,
       'http://localhost:5173',
       'http://127.0.0.1:5173',

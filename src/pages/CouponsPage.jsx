@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Plus, Pencil } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
-import { formatDateTime, formatINR } from '../lib/formatters';
+import { formatDateTime, formatINR, toLocalDateTimeInput } from '../lib/formatters';
 import { validateCouponInput } from '../lib/validators';
 import { recordAdminActivity } from '../lib/audit';
 import { useAuth } from '../hooks/useAuth';
@@ -94,8 +94,8 @@ export function CouponsPage() {
       min_order_amount: row.min_order_amount ?? '',
       usage_limit_total: row.usage_limit_total ?? '',
       usage_limit_per_customer: row.usage_limit_per_customer ?? '',
-      valid_from: row.valid_from ? row.valid_from.slice(0, 16) : '',
-      valid_until: row.valid_until ? row.valid_until.slice(0, 16) : '',
+      valid_from: toLocalDateTimeInput(row.valid_from),
+      valid_until: toLocalDateTimeInput(row.valid_until),
       is_active: row.is_active,
     });
     setFormErrors({});

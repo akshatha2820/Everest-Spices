@@ -54,7 +54,7 @@ export function ContactPage() {
   const [form, setForm] = useState({
     name: '',
     email: user?.email || '',
-    category: 'order_help',
+    category: 'order_issue',
     subject: '',
     message: '',
   });
@@ -65,6 +65,10 @@ export function ContactPage() {
     e.preventDefault();
     if (!form.subject.trim() || !form.message.trim()) {
       toast.warning('Please enter both a subject and message.');
+      return;
+    }
+    if (supabase && env.isConfigured && !user) {
+      toast.info('Sign in required', 'Please sign in so our support desk can link and respond to your ticket.');
       return;
     }
     setSubmitting(true);
@@ -85,16 +89,17 @@ export function ContactPage() {
           .single();
         if (tErr) throw tErr;
 
-        await supabase.from('support_ticket_messages').insert({
+        const { error: msgErr } = await supabase.from('support_ticket_messages').insert({
           ticket_id: ticket.id,
           sender_id: user.id,
           message: form.message.trim(),
           is_internal_note: false,
         });
+        if (msgErr) throw msgErr;
       }
       setSubmittedTicket(ticketNumber);
       toast.success('Support request received', `Reference: ${ticketNumber}`);
-      setForm({ name: '', email: user?.email || '', category: 'order_help', subject: '', message: '' });
+      setForm({ name: '', email: user?.email || '', category: 'order_issue', subject: '', message: '' });
     } catch (err) {
       toast.error('Unable to submit ticket', getErrorMessage(err));
     } finally {
@@ -157,10 +162,12 @@ export function ContactPage() {
                 value={form.category}
                 onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
                 options={[
-                  { value: 'order_help', label: 'Order & Delivery Inquiry' },
-                  { value: 'return_refund', label: 'Return / Refund Assistance' },
-                  { value: 'product_quality', label: 'Product / Batch Quality Query' },
-                  { value: 'payment_issue', label: 'Payment & GST Invoice Issue' },
+                  { value: 'order_issue', label: 'Order & Delivery Inquiry' },
+                  { value: 'cancellation', label: 'Return / Cancellation Assistance' },
+                  { value: 'product_query', label: 'Product / Batch Quality Query' },
+                  { value: 'delivery', label: 'Delivery & Shipping Question' },
+                  { value: 'account', label: 'Account & Payment Issue' },
+                  { value: 'general', label: 'General Inquiry' },
                 ]}
               />
               <Input

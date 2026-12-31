@@ -35,7 +35,7 @@
   --color-warning: #9E4411;
   --color-danger: #C8141B;
   --color-info: #8B4E17;
-  --color-gold: #9A6400;
+  --color-gold: #7A4E00;
 }
 
 [data-theme='dark'] {
@@ -49,8 +49,8 @@
   --color-text-primary: #FFF8EC;
   --color-text-secondary: #F9E6C5;
   --color-text-muted: #E0BC88;
-  --color-accent: #E51B23;
-  --color-accent-hover: #C8141B;
+  --color-accent: #C8141B;
+  --color-accent-hover: #A81016;
   --color-accent-soft: #59180D;
   --color-accent-text: #FFF8EC;
   --color-success: #9AB852;

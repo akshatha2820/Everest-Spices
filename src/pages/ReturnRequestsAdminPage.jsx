@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { RotateCcw } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
 import { formatDateTime, formatINR } from '../lib/formatters';
@@ -13,6 +13,8 @@ import { Modal } from '../components/ui/Modal';
 import { Select, Textarea } from '../components/ui/FormFields';
 
 export function ReturnRequestsAdminPage() {
+  const { pathname } = useLocation();
+  const isStaffPortal = pathname.startsWith('/staff');
   const { user, hasPermission } = useAuth();
   const canWrite = hasPermission('orders.write') || hasPermission('support.write');
   const toast = useToast();
@@ -82,7 +84,10 @@ export function ReturnRequestsAdminPage() {
       render: (r) => (
         <div>
           <p className="font-mono text-xs font-bold text-textPrimary">{r.request_number}</p>
-          <Link to={`/admin/orders/${r.order_id}`} className="text-xs text-accent hover:underline">
+          <Link
+            to={`${isStaffPortal ? '/staff' : '/admin'}/orders/${r.order_id}`}
+            className="text-xs text-accent hover:underline"
+          >
             {r.orders?.order_number}
           </Link>
         </div>

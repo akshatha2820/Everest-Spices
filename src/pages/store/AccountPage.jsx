@@ -21,13 +21,16 @@ export function AccountPage() {
     requestPasswordReset,
     signOut,
   } = useAuth();
-  const { setTheme } = useTheme();
+  const { theme, setTheme } = useTheme({
+    storageKey: 'everest_store_theme',
+    defaultTheme: 'light',
+  });
   const toast = useToast();
 
   const [fullName, setFullName] = useState(profile?.full_name || '');
   const [phone, setPhone] = useState(profile?.phone || '');
   const [preferredLanguage, setPreferredLanguage] = useState(profile?.preferred_language || 'en');
-  const [preferredTheme, setPreferredTheme] = useState(profile?.preferred_theme || 'dark');
+  const [preferredTheme, setPreferredTheme] = useState(profile?.preferred_theme || theme || 'light');
   const [saving, setSaving] = useState(false);
   const [sendingReset, setSendingReset] = useState(false);
 
@@ -35,8 +38,8 @@ export function AccountPage() {
     setFullName(profile?.full_name || '');
     setPhone(profile?.phone || '');
     setPreferredLanguage(profile?.preferred_language || 'en');
-    setPreferredTheme(profile?.preferred_theme || 'dark');
-  }, [profile]);
+    setPreferredTheme(profile?.preferred_theme || theme || 'light');
+  }, [profile, theme]);
 
   const handleSave = async (e) => {
     e.preventDefault();

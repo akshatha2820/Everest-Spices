@@ -223,6 +223,7 @@ export function OrdersPage() {
               <option value="pending">pending</option>
               <option value="authorized">authorized</option>
               <option value="paid">paid</option>
+              <option value="partially_refunded">partially_refunded</option>
               <option value="failed">failed</option>
               <option value="refunded">refunded</option>
             </select>

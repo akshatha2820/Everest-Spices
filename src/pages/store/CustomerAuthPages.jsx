@@ -155,7 +155,10 @@ export function CustomerLoginPage() {
     if (isAuthorizedAdmin && !location.state?.from?.pathname) {
       return <Navigate to="/admin" replace />;
     }
-    const dest = location.state?.from?.pathname || '/account';
+    const fromLoc = location.state?.from;
+    const dest = fromLoc?.pathname
+      ? `${fromLoc.pathname}${fromLoc.search || ''}${fromLoc.hash || ''}`
+      : '/account';
     return <Navigate to={dest} replace />;
   }
 

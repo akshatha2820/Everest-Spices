@@ -128,10 +128,11 @@ export function BatchManagementPage({ defaultFilter = 'all' }) {
       const { error: insErr } = await supabase.from('inventory_batches').insert(payload);
       if (insErr) throw insErr;
 
-      await supabase.rpc('sync_variant_balance_from_batches', {
+      const { error: syncErr } = await supabase.rpc('sync_variant_balance_from_batches', {
         p_variant_id: form.variant_id,
         p_location_id: defaultLocationId,
       });
+      if (syncErr) throw syncErr;
 
       await recordAdminActivity('batch.created', 'inventory_batch', payload.batch_number, payload);
       toast.success('Batch recorded & FEFO stock synced');
@@ -163,10 +164,11 @@ export function BatchManagementPage({ defaultFilter = 'all' }) {
         .eq('id', batch.id);
       if (uErr) throw uErr;
 
-      await supabase.rpc('sync_variant_balance_from_batches', {
+      const { error: syncErr } = await supabase.rpc('sync_variant_balance_from_batches', {
         p_variant_id: batch.variant_id,
         p_location_id: batch.location_id || defaultLocationId,
       });
+      if (syncErr) throw syncErr;
 
       await recordAdminActivity('batch.status_updated', 'inventory_batch', batch.id, { nextStatus });
       toast.success(`Batch marked ${nextStatus}`);

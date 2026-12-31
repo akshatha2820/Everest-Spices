@@ -31,8 +31,9 @@ export function WishlistProvider({ children }) {
             brands(name),
             product_images(public_url, is_primary, sort_order),
             product_variants(
-              id, sku, variant_name, mrp, selling_price, is_default, is_active, is_archived,
-              inventory_balances(quantity_on_hand, reserved_quantity)
+              id, sku, variant_name, weight_label, weight_grams, mrp, selling_price, is_default, is_active, is_archived,
+              inventory_balances(quantity_on_hand, reserved_quantity),
+              inventory_batches(id, batch_number, manufacturing_date, expiry_date, quantity_on_hand, reserved_quantity, status)
             ),
             product_reviews(rating, is_approved)
           )

@@ -139,8 +139,15 @@ export function HomePage() {
       if (supabase && env.isConfigured) {
         const { error: subErr } = await supabase
           .from('newsletter_subscribers')
-          .upsert({ email, is_active: true }, { onConflict: 'email' });
-        if (subErr) throw subErr;
+          .insert({ email, is_active: true });
+        if (subErr) {
+          if (subErr.code === '23505' || String(subErr.message || '').toLowerCase().includes('duplicate')) {
+            toast.info('Already subscribed!', 'This email is already registered for spice kitchen updates.');
+            setNewsletterEmail('');
+            return;
+          }
+          throw subErr;
+        }
       }
       toast.success('Subscribed!', 'Thank you for joining the spice kitchen newsletter.');
       setNewsletterEmail('');
@@ -342,7 +349,7 @@ export function HomePage() {
             <span className="hidden h-[1px] flex-1 bg-[#C58A43]/50 sm:block" />
           </div>
 
-          <div className="relative flex items-center gap-3">
+          <div className="relative flex items-center gap-2 sm:gap-3">
             <button
               type="button"
               aria-label="Previous bestsellers"
@@ -351,9 +358,9 @@ export function HomePage() {
                   bestsellers.length ? (prev - 1 + bestsellers.length) % bestsellers.length : 0
                 )
               }
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#FFF8EC]/25 bg-[#6E2712]/70 text-[#FFF8EC] shadow-md transition-colors hover:bg-[#E51B23] sm:inline-flex"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#FFF8EC]/25 bg-[#6E2712]/80 text-[#FFF8EC] shadow-md transition-colors hover:bg-[#C8141B] sm:h-9 sm:w-9"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
 
             <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
@@ -370,9 +377,9 @@ export function HomePage() {
                   bestsellers.length ? (prev + 1) % bestsellers.length : 0
                 )
               }
-              className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#FFF8EC]/25 bg-[#6E2712]/70 text-[#FFF8EC] shadow-md transition-colors hover:bg-[#E51B23] sm:inline-flex"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#FFF8EC]/25 bg-[#6E2712]/80 text-[#FFF8EC] shadow-md transition-colors hover:bg-[#C8141B] sm:h-9 sm:w-9"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
           </div>
         </div>

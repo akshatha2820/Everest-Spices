@@ -74,15 +74,19 @@ export function StoreLayout() {
       setSuggestions(null);
       return;
     }
+    let cancelled = false;
     const timer = setTimeout(async () => {
       try {
         const res = await searchSuggestions(q);
-        setSuggestions(res);
+        if (!cancelled) setSuggestions(res);
       } catch {
-        setSuggestions(null);
+        if (!cancelled) setSuggestions(null);
       }
     }, 220);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [searchTerm]);
 
   useEffect(() => {
@@ -91,8 +95,20 @@ export function StoreLayout() {
         setSearchFocused(false);
       }
     };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false);
+        setSearchFocused(false);
+        setProductsMenuOpen(false);
+        setSupportMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const rootCategories = useMemo(
@@ -156,9 +172,16 @@ export function StoreLayout() {
               className="relative"
               onMouseEnter={() => setProductsMenuOpen(true)}
               onMouseLeave={() => setProductsMenuOpen(false)}
+              onFocus={() => setProductsMenuOpen(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) {
+                  setProductsMenuOpen(false);
+                }
+              }}
             >
               <Link
                 to="/shop"
+                aria-expanded={productsMenuOpen}
                 className="inline-flex items-center gap-1 py-1 text-sm font-medium text-[#FFF8EC]/90 hover:text-[#EFAF25]"
               >
                 <span>Products</span>
@@ -215,9 +238,16 @@ export function StoreLayout() {
               className="relative"
               onMouseEnter={() => setSupportMenuOpen(true)}
               onMouseLeave={() => setSupportMenuOpen(false)}
+              onFocus={() => setSupportMenuOpen(true)}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) {
+                  setSupportMenuOpen(false);
+                }
+              }}
             >
               <Link
                 to="/contact"
+                aria-expanded={supportMenuOpen}
                 className="inline-flex items-center gap-1 py-1 text-sm font-medium text-[#FFF8EC]/90 hover:text-[#EFAF25]"
               >
                 <span>Support</span>
@@ -304,6 +334,23 @@ export function StoreLayout() {
                             className="block rounded-lg px-2 py-1.5 text-xs text-textSecondary hover:bg-surface2"
                           >
                             {c.name}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                    {suggestions.brands?.length > 0 && (
+                      <div className="p-2">
+                        <p className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-textMuted">
+                          Brands
+                        </p>
+                        {suggestions.brands.map((b) => (
+                          <Link
+                            key={b.id}
+                            to={`/brands/${b.slug}`}
+                            onClick={() => setSearchFocused(false)}
+                            className="block rounded-lg px-2 py-1.5 text-xs text-textSecondary hover:bg-surface2"
+                          >
+                            {b.name}
                           </Link>
                         ))}
                       </div>
@@ -404,7 +451,12 @@ export function StoreLayout() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation menu"
+          className="fixed inset-0 z-50 flex lg:hidden"
+        >
           <div className="fixed inset-0 bg-black/65" onClick={() => setMobileOpen(false)} aria-hidden="true" />
           <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[#351006] p-4 text-[#FFF8EC]">
             <div className="flex items-center justify-between border-b border-[#5A1708] pb-3">
@@ -432,6 +484,16 @@ export function StoreLayout() {
                   <>
                     <Link to="/account" className="block rounded-lg px-3 py-2 font-medium hover:bg-[#5A1708]">My Account</Link>
                     <Link to="/account/orders" className="block rounded-lg px-3 py-2 font-medium hover:bg-[#5A1708]">My Orders</Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileOpen(false);
+                        signOut();
+                      }}
+                      className="block w-full rounded-lg px-3 py-2 text-left font-medium text-[#FF9B9E] hover:bg-[#5A1708]"
+                    >
+                      Sign Out
+                    </button>
                   </>
                 ) : (
                   <Link to="/login" className="block rounded-lg px-3 py-2 font-semibold text-[#EFAF25] hover:bg-[#5A1708]">Sign In / Register</Link>

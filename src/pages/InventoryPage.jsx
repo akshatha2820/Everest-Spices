@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeftRight, SlidersHorizontal } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
 import { validateStockAdjustment } from '../lib/validators';
@@ -21,6 +21,8 @@ const MOVEMENT_TYPES = [
 ];
 
 export function InventoryPage() {
+  const { pathname } = useLocation();
+  const isStaffPortal = pathname.startsWith('/staff');
   const { hasPermission } = useAuth();
   const canWrite = hasPermission('inventory.write');
   const toast = useToast();
@@ -156,12 +158,27 @@ export function InventoryPage() {
         balanceId = rpcRes?.id || balanceId;
       }
 
-      if (balanceId && Number(adjustForm.low_stock_threshold) !== adjustTarget.low_stock_threshold) {
-        const { error: thrErr } = await supabase
-          .from('inventory_balances')
-          .update({ low_stock_threshold: Math.max(0, Number(adjustForm.low_stock_threshold)) })
-          .eq('id', balanceId);
-        if (thrErr) throw thrErr;
+      const thresholdChanged =
+        Number(adjustForm.low_stock_threshold) !== adjustTarget.low_stock_threshold;
+      if (thresholdChanged) {
+        if (balanceId) {
+          const { error: thrErr } = await supabase
+            .from('inventory_balances')
+            .update({ low_stock_threshold: Math.max(0, Number(adjustForm.low_stock_threshold)) })
+            .eq('id', balanceId);
+          if (thrErr) throw thrErr;
+        } else if (defaultLocation?.id) {
+          const { error: insThrErr } = await supabase.from('inventory_balances').insert({
+            variant_id: adjustTarget.id,
+            location_id: defaultLocation.id,
+            quantity_on_hand: 0,
+            reserved_quantity: 0,
+            low_stock_threshold: Math.max(0, Number(adjustForm.low_stock_threshold)),
+          });
+          if (insThrErr) throw insThrErr;
+        } else {
+          throw new Error('Initialize stock with a quantity delta before updating alert threshold.');
+        }
       }
 
       toast.success('Inventory updated');
@@ -238,7 +255,7 @@ export function InventoryPage() {
         subtitle={`Tracked per product variant at ${defaultLocation?.name || 'Primary Warehouse'} (negative stock blocked).`}
         breadcrumbs={[{ label: 'Inventory' }, { label: 'Stock Overview' }]}
         actions={
-          <Link to="/admin/inventory/movements">
+          <Link to={isStaffPortal ? '/staff/inventory/movements' : '/admin/inventory/movements'}>
             <Button variant="secondary" size="sm">
               <span className="inline-flex items-center gap-1.5">
                 <ArrowLeftRight className="h-4 w-4" /> Movement Ledger

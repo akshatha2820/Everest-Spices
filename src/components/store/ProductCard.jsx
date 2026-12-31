@@ -108,12 +108,12 @@ export function ProductCard({ product, darkSurface = false }) {
         {/* Discount & Stock Badges */}
         <div className="absolute right-2 top-2 flex flex-wrap gap-1">
           {discountPct > 0 && (
-            <span className="rounded bg-[#5E8D2A] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8EC] shadow">
+            <span className="rounded bg-[#3F6A16] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#FFF8EC] shadow">
               {discountPct}% OFF
             </span>
           )}
           {!variantInStock && (
-            <span className="rounded bg-[#E51B23] px-2 py-0.5 text-[10px] font-bold text-[#FFF8EC] shadow">
+            <span className="rounded bg-[#C8141B] px-2 py-0.5 text-[10px] font-bold text-[#FFF8EC] shadow">
               Out of Stock
             </span>
           )}
@@ -129,8 +129,8 @@ export function ProductCard({ product, darkSurface = false }) {
           aria-label={wishlisted ? `Remove ${product.title} from wishlist` : `Save ${product.title} to wishlist`}
           className={`absolute left-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border transition-all ${
             wishlisted
-              ? 'border-[#E51B23] bg-[#E51B23] text-[#FFF8EC] opacity-100'
-              : 'border-[#FFF8EC]/30 bg-[#351006]/70 text-[#FFF8EC] opacity-0 group-hover:opacity-100 hover:border-[#EFAF25] hover:text-[#EFAF25]'
+              ? 'border-[#C8141B] bg-[#C8141B] text-[#FFF8EC] opacity-100'
+              : 'border-[#FFF8EC]/35 bg-[#351006]/80 text-[#FFF8EC] opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 hover:border-[#EFAF25] hover:text-[#EFAF25]'
           }`}
         >
           <Heart className={`h-3.5 w-3.5 ${wishlisted ? 'fill-current' : ''}`} />
@@ -185,8 +185,8 @@ export function ProductCard({ product, darkSurface = false }) {
                     darkSurface
                       ? `rounded px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
                           isSelected
-                            ? 'bg-[#FFF8EC]/12 font-semibold text-[#F9E6C5]'
-                            : 'text-[#F9E6C5]/45 hover:text-[#F9E6C5]/85'
+                            ? 'bg-[#FFF8EC]/15 font-semibold text-[#FFF8EC]'
+                            : 'text-[#F9E6C5]/75 hover:text-[#FFF8EC]'
                         }`
                       : `rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors ${
                           isSelected
@@ -219,7 +219,7 @@ export function ProductCard({ product, darkSurface = false }) {
               {discountPct > 0 && (
                 <span
                   className={`text-xs line-through ${
-                    darkSurface ? 'text-[#F9E6C5]/45' : 'text-textMuted'
+                    darkSurface ? 'text-[#F9E6C5]/75' : 'text-textMuted'
                   }`}
                 >
                   {formatCardPrice(mrp)}
@@ -236,7 +236,7 @@ export function ProductCard({ product, darkSurface = false }) {
             type="button"
             disabled={!variantInStock}
             onClick={handleQuickAdd}
-            className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#E51B23] px-3 text-[11px] font-semibold text-[#FFF8EC] shadow-sm transition-colors hover:bg-[#C8141B] disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-md bg-[#C8141B] px-3 text-[11px] font-semibold text-[#FFF8EC] shadow-sm transition-colors hover:bg-[#A81016] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {!isVariantConfigured ? 'Not Configured' : variantInStock ? 'Add to Cart' : 'Sold Out'}
           </button>

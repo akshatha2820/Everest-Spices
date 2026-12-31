@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useState } from 'react';
-import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
 
@@ -21,11 +21,15 @@ export function ToastProvider({ children }) {
     [removeToast]
   );
 
-  const toast = {
-    success: (title, message) => addToast({ title, message, type: 'success' }),
-    error: (title, message) => addToast({ title, message, type: 'error', duration: 6000 }),
-    info: (title, message) => addToast({ title, message, type: 'info' }),
-  };
+  const toast = useMemo(
+    () => ({
+      success: (title, message) => addToast({ title, message, type: 'success' }),
+      error: (title, message) => addToast({ title, message, type: 'error', duration: 6000 }),
+      warning: (title, message) => addToast({ title, message, type: 'warning', duration: 5000 }),
+      info: (title, message) => addToast({ title, message, type: 'info' }),
+    }),
+    [addToast]
+  );
 
   return (
     <ToastContext.Provider value={toast}>
@@ -36,18 +40,28 @@ export function ToastProvider({ children }) {
       >
         {toasts.map((item) => {
           const Icon =
-            item.type === 'success' ? CheckCircle2 : item.type === 'error' ? AlertCircle : Info;
+            item.type === 'success'
+              ? CheckCircle2
+              : item.type === 'error'
+              ? AlertCircle
+              : item.type === 'warning'
+              ? AlertTriangle
+              : Info;
           const borderClass =
             item.type === 'success'
               ? 'border-success/50'
               : item.type === 'error'
               ? 'border-danger/50'
+              : item.type === 'warning'
+              ? 'border-warning/50'
               : 'border-info/50';
           const iconClass =
             item.type === 'success'
               ? 'text-success'
               : item.type === 'error'
               ? 'text-danger'
+              : item.type === 'warning'
+              ? 'text-warning'
               : 'text-info';
 
           return (

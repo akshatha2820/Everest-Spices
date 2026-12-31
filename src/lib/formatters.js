@@ -40,3 +40,13 @@ export function calculateDiscountPercent(mrp, sellingPrice) {
   if (!Number.isFinite(m) || !Number.isFinite(s) || m <= 0 || s >= m) return 0;
   return Math.round(((m - s) / m) * 100);
 }
+
+export function toLocalDateTimeInput(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(
+    d.getMinutes()
+  )}`;
+}

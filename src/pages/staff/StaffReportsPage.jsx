@@ -120,6 +120,11 @@ export function StaffReportsPage() {
           supabase.from('shipments').select('id, status'),
         ]);
 
+        if (allOrdersRes.error) throw allOrdersRes.error;
+        if (lowStockRes.error) throw lowStockRes.error;
+        if (openTicketsRes.error) throw openTicketsRes.error;
+        if (allShipmentsRes.error) throw allShipmentsRes.error;
+
         const orders = allOrdersRes.data || [];
         const balances = lowStockRes.data || [];
         const allShipments = allShipmentsRes.data || [];

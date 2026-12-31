@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Pencil, Trash2, Upload } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
+import { toLocalDateTimeInput } from '../lib/formatters';
 import { validateSafeUrl } from '../lib/validators';
 import { deleteStorageObject, uploadPublicAsset } from '../lib/storage';
 import { recordAdminActivity } from '../lib/audit';
@@ -84,8 +85,8 @@ export function BannersPage() {
       cta_label: row.cta_label || '',
       cta_url: row.cta_url || '',
       display_order: row.display_order ?? 0,
-      starts_at: row.starts_at ? row.starts_at.slice(0, 16) : '',
-      ends_at: row.ends_at ? row.ends_at.slice(0, 16) : '',
+      starts_at: toLocalDateTimeInput(row.starts_at),
+      ends_at: toLocalDateTimeInput(row.ends_at),
       is_active: row.is_active,
     });
     setBannerFile(null);

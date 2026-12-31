@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Plus, Pencil } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
-import { formatDateTime, slugify } from '../lib/formatters';
+import { formatDateTime, slugify, toLocalDateTimeInput } from '../lib/formatters';
 import { recordAdminActivity } from '../lib/audit';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -74,8 +74,8 @@ export function PromotionsPage() {
       description: row.description || '',
       promotion_type: row.promotion_type,
       coupon_id: row.coupon_id || '',
-      starts_at: row.starts_at ? row.starts_at.slice(0, 16) : '',
-      ends_at: row.ends_at ? row.ends_at.slice(0, 16) : '',
+      starts_at: toLocalDateTimeInput(row.starts_at),
+      ends_at: toLocalDateTimeInput(row.ends_at),
       is_active: row.is_active,
     });
     setModalOpen(true);

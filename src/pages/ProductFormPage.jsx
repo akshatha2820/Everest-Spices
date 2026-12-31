@@ -244,6 +244,7 @@ export function ProductFormPage() {
 
   const handleSaveProduct = async (e) => {
     e.preventDefault();
+    if (!canWrite) return;
     const errs = validateProductInput(form);
     setFormErrors(errs);
     if (Object.keys(errs).length > 0) return;
@@ -305,13 +306,14 @@ export function ProductFormPage() {
 
         // Ensure single-SKU products without custom variants still have a default variant for Inventory & Checkout
         const defaultSku = (payload.sku || slugify(payload.slug).toUpperCase().slice(0, 28)) + '-STD';
-        await supabase.from('product_variants').insert({
+        const { error: defVarErr } = await supabase.from('product_variants').insert({
           product_id: created.id,
           variant_name: 'Standard',
           sku: defaultSku,
           is_default: true,
           is_active: true,
         });
+        if (defVarErr) throw defVarErr;
 
         await recordAdminActivity('product.created', 'product', created.id, { title: payload.title });
         toast.success('Product created', 'Default SKU variant created. Add images or extra variants below.');
@@ -383,8 +385,13 @@ export function ProductFormPage() {
   };
 
   const handleSetPrimaryImage = async (img) => {
+    if (!canWrite) return;
     try {
-      await supabase.from('product_images').update({ is_primary: false }).eq('product_id', id);
+      const { error: clearErr } = await supabase
+        .from('product_images')
+        .update({ is_primary: false })
+        .eq('product_id', id);
+      if (clearErr) throw clearErr;
       const { error: err } = await supabase
         .from('product_images')
         .update({ is_primary: true })
@@ -1007,7 +1014,7 @@ export function ProductFormPage() {
                         <div className="flex items-center justify-between gap-1">
                           {img.is_primary ? (
                             <Badge tone="accent">Primary</Badge>
-                          ) : (
+                          ) : canWrite ? (
                             <button
                               type="button"
                               onClick={() => handleSetPrimaryImage(img)}
@@ -1015,7 +1022,7 @@ export function ProductFormPage() {
                             >
                               <Star className="h-3.5 w-3.5" /> Set Primary
                             </button>
-                          )}
+                          ) : null}
                           {canWrite && (
                             <button
                               type="button"
