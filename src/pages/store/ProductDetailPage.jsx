@@ -24,6 +24,7 @@ import { useCart } from '../../hooks/useCart';
 import { useWishlist } from '../../hooks/useWishlist';
 import { useToast } from '../../hooks/useToast';
 import { ProductCard } from '../../components/store/ProductCard';
+import { PincodeChecker } from '../../components/store/PincodeChecker';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
@@ -571,6 +572,9 @@ export function ProductDetailPage() {
               <Heart className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`} />
             </Button>
           </div>
+
+          {/* All-India Pincode Serviceability, Delivery Date & COD Checker */}
+          <PincodeChecker orderSubtotal={isSelectedWeightConfigured ? price * quantity : null} />
         </div>
       </div>
 

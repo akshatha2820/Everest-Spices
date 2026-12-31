@@ -5,6 +5,7 @@ import { useCart } from '../../hooks/useCart';
 import { formatINR } from '../../lib/formatters';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
+import { PincodeChecker } from '../../components/store/PincodeChecker';
 import { QuantitySelector } from '../../components/ui/QuantitySelector';
 import { EmptyState, LoadingSkeleton } from '../../components/ui/StateViews';
 
@@ -178,6 +179,8 @@ export function CartPage() {
                 Final item prices, non-expired batch stock, GST, and shipping charges are verified on
                 the server at checkout.
               </p>
+
+              <PincodeChecker orderSubtotal={summary.subtotal} compact />
 
               <Button
                 size="lg"

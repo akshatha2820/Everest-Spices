@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Plus, Info } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, Info, Search, Upload } from 'lucide-react';
 import { supabase, getErrorMessage } from '../lib/supabase';
 import { formatINR } from '../lib/formatters';
+import { lookupIndiaPostPincode, parsePincodeCsvText } from '../lib/pincodeDirectory';
 import { validatePincode } from '../lib/validators';
 import { recordAdminActivity } from '../lib/audit';
 import { useAuth } from '../hooks/useAuth';
@@ -53,6 +54,9 @@ export function ShippingSettingsPage() {
     estimated_days: '',
   });
   const [pinError, setPinError] = useState('');
+  const [pinSearch, setPinSearch] = useState('');
+  const [importingCsv, setImportingCsv] = useState(false);
+  const csvInputRef = useRef(null);
   const [saving, setSaving] = useState(false);
 
   const loadData = useCallback(async () => {
@@ -182,7 +186,7 @@ export function ShippingSettingsPage() {
         state: '',
         zone_id: '',
         is_serviceable: true,
-        is_cod_available: false,
+        is_cod_available: true,
         estimated_days: '',
       });
       loadData();
@@ -233,6 +237,56 @@ export function ShippingSettingsPage() {
     }
   };
 
+  const handleCsvImport = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !canWrite || !supabase) return;
+    setImportingCsv(true);
+    try {
+      const text = await file.text();
+      const parsed = parsePincodeCsvText(text, { codEnabledByDefault: true });
+      if (parsed.rows.length === 0) {
+        toast.warning('No valid 6-digit pincodes found in CSV.');
+        return;
+      }
+
+      const chunkSize = 500;
+      for (let i = 0; i < parsed.rows.length; i += chunkSize) {
+        const batch = parsed.rows.slice(i, i + chunkSize);
+        const { error: upErr } = await supabase
+          .from('serviceable_pincodes')
+          .upsert(batch, { onConflict: 'pincode' });
+        if (upErr) throw upErr;
+      }
+
+      await recordAdminActivity('pincode.csv_imported', 'serviceable_pincode', file.name, {
+        uniquePincodes: parsed.rows.length,
+        deliveryCount: parsed.deliveryCount,
+        nonDeliveryCount: parsed.nonDeliveryCount,
+      });
+      toast.success(
+        'Pincode CSV imported',
+        `${parsed.rows.length.toLocaleString('en-IN')} unique pincodes synced (COD enabled on ${parsed.deliveryCount.toLocaleString('en-IN')} delivery zones).`
+      );
+      loadData();
+    } catch (err) {
+      toast.error('CSV import failed', getErrorMessage(err));
+    } finally {
+      setImportingCsv(false);
+    }
+  };
+
+  const filteredPincodes = useMemo(() => {
+    const q = pinSearch.trim().toLowerCase();
+    if (!q) return pincodes;
+    return pincodes.filter(
+      (p) =>
+        p.pincode.includes(q) ||
+        (p.city || '').toLowerCase().includes(q) ||
+        (p.state || '').toLowerCase().includes(q)
+    );
+  }, [pincodes, pinSearch]);
+
   return (
     <div>
       <PageHeader
@@ -247,6 +301,23 @@ export function ShippingSettingsPage() {
               </Button>
               <Button variant="secondary" size="sm" onClick={() => setRuleModalOpen(true)}>
                 + Shipping Rule
+              </Button>
+              <input
+                ref={csvInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                onChange={handleCsvImport}
+                className="hidden"
+              />
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={importingCsv}
+                onClick={() => csvInputRef.current?.click()}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <Upload className="h-4 w-4" /> Import Pincode CSV
+                </span>
               </Button>
               <Button size="sm" onClick={() => setPinModalOpen(true)}>
                 <span className="inline-flex items-center gap-1.5">
@@ -334,15 +405,31 @@ export function ShippingSettingsPage() {
             </Card>
           </div>
 
-          <Card title="Serviceable Pincodes (up to 100 displayed)">
-            {pincodes.length === 0 ? (
+          <Card
+            title={`Serviceable Pincodes (${filteredPincodes.length} shown)`}
+            subtitle="All 19,586 India Post pincodes are automatically supported with distance-based ETA & COD; rows saved here act as store overrides."
+            action={
+              <div className="relative w-56">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-textMuted" />
+                <input
+                  type="search"
+                  value={pinSearch}
+                  onChange={(e) => setPinSearch(e.target.value)}
+                  placeholder="Filter pincode, city, state..."
+                  aria-label="Filter pincodes"
+                  className="h-8 w-full rounded-lg border border-border bg-surface2 pl-8 pr-2.5 text-xs text-textPrimary placeholder:text-textMuted focus:border-accent focus:outline-none"
+                />
+              </div>
+            }
+          >
+            {filteredPincodes.length === 0 ? (
               <EmptyState
-                title="No pincodes configured"
-                description="Add serviceable 6-digit Indian pincodes."
+                title="No matching pincode overrides"
+                description="Add custom overrides or import pincode.csv above."
               />
             ) : (
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                {pincodes.map((p) => (
+                {filteredPincodes.map((p) => (
                   <div key={p.id} className="rounded-lg border border-border bg-surface2 p-3 text-xs">
                     <div className="flex items-center justify-between">
                       <span className="font-mono text-sm font-bold text-textPrimary">{p.pincode}</span>
@@ -553,7 +640,28 @@ export function ShippingSettingsPage() {
             required
             maxLength={6}
             value={pinForm.pincode}
-            onChange={(e) => setPinForm({ ...pinForm, pincode: e.target.value })}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+              setPinForm((prev) => ({ ...prev, pincode: digits }));
+              if (digits.length === 6) {
+                lookupIndiaPostPincode(digits).then((rec) => {
+                  if (!rec) return;
+                  setPinForm((prev) =>
+                    prev.pincode === digits
+                      ? {
+                          ...prev,
+                          city: prev.city.trim() ? prev.city : rec.city || '',
+                          state: prev.state.trim() ? prev.state : rec.state || '',
+                          is_serviceable: rec.isDeliveryOffice,
+                          is_cod_available: rec.isDeliveryOffice,
+                          estimated_days:
+                            prev.estimated_days !== '' ? prev.estimated_days : String(rec.estimatedDays),
+                        }
+                      : prev
+                  );
+                });
+              }
+            }}
             error={pinError}
           />
           <div className="grid grid-cols-2 gap-4">

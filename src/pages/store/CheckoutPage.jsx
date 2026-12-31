@@ -18,6 +18,8 @@ import { useToast } from '../../hooks/useToast';
 import { calculateGstOrderBreakdown, resolveEffectiveTaxRate } from '../../lib/gst';
 import { executeRazorpayCheckout, submitCodOrder } from '../../lib/razorpay';
 import { resolveCodEligibility } from '../../lib/delivery';
+import { checkPincodeDelivery, computeDeliveryEstimate } from '../../features/store/storeService';
+import { lookupIndiaPostPincode } from '../../lib/pincodeDirectory';
 import { formatINR } from '../../lib/formatters';
 import { validatePincode } from '../../lib/validators';
 import { getErrorMessage, supabase } from '../../lib/supabase';
@@ -52,6 +54,7 @@ export function CheckoutPage() {
   const [platformSettings, setPlatformSettings] = useState(null);
   const [serverPricing, setServerPricing] = useState(null);
   const [pincodeRecord, setPincodeRecord] = useState(null);
+  const [shippingRules, setShippingRules] = useState([]);
 
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [paymentState, setPaymentState] = useState({
@@ -123,6 +126,7 @@ export function CheckoutPage() {
     if (!selectedAddressId || !supabase || items.length === 0) {
       setServerPricing(null);
       setPincodeRecord(null);
+      setShippingRules([]);
       return;
     }
 
@@ -135,19 +139,19 @@ export function CheckoutPage() {
         p_coupon_code: null,
         p_payment_method: paymentMethod,
       }),
-      pin
-        ? supabase.from('serviceable_pincodes').select('*').eq('pincode', pin).maybeSingle()
-        : Promise.resolve({ data: null }),
+      pin ? checkPincodeDelivery(pin) : Promise.resolve(null),
     ])
-      .then(([pricingRes, pinRes]) => {
+      .then(([pricingRes, deliveryRes]) => {
         if (!active) return;
         setServerPricing(!pricingRes.error && pricingRes.data ? pricingRes.data : null);
-        setPincodeRecord(!pinRes.error && pinRes.data ? pinRes.data : null);
+        setPincodeRecord(deliveryRes?.pincodeRecord || null);
+        setShippingRules(deliveryRes?.activeRules || []);
       })
       .catch(() => {
         if (!active) return;
         setServerPricing(null);
         setPincodeRecord(null);
+        setShippingRules([]);
       });
 
     return () => {
@@ -172,6 +176,23 @@ export function CheckoutPage() {
     });
   }, [platformSettings, selectedAddress?.state, items]);
 
+  const deliveryEstimate = useMemo(() => {
+    if (!pincodeRecord) return null;
+    const serverDaysOverride =
+      serverPricing?.estimated_days_min != null || serverPricing?.estimated_days_max != null
+        ? {
+            ...pincodeRecord,
+            estimated_days_min: serverPricing.estimated_days_min ?? pincodeRecord.estimated_days_min,
+            estimated_days_max: serverPricing.estimated_days_max ?? pincodeRecord.estimated_days_max,
+          }
+        : pincodeRecord;
+    return computeDeliveryEstimate({
+      pincodeRecord: serverDaysOverride,
+      activeRules: shippingRules,
+      orderSubtotal: summary.subtotal,
+    });
+  }, [pincodeRecord, serverPricing?.estimated_days_min, serverPricing?.estimated_days_max, shippingRules, summary.subtotal]);
+
   const totals = useMemo(() => {
     const codInfo = resolveCodEligibility({
       codEnabled: platformSettings?.cod_enabled ?? true,
@@ -179,6 +200,8 @@ export function CheckoutPage() {
       pincode: selectedAddress?.pincode || '',
       serverPricing,
     });
+
+    const isServiceable = pincodeRecord ? pincodeRecord.is_serviceable !== false : true;
 
     if (serverPricing) {
       return {
@@ -193,15 +216,17 @@ export function CheckoutPage() {
         shippingTaxAmount: Number(serverPricing.shipping_tax_amount || 0),
         taxTotal: Number(serverPricing.tax_amount || 0),
         grandTotal: Number(serverPricing.grand_total || 0),
-        codAllowed: codInfo.allowed,
+        codAllowed: codInfo.allowed && isServiceable,
         codReason: codInfo.reason,
+        isServiceable,
         razorpayEnabled: serverPricing.razorpay_enabled !== false,
       };
     }
     return {
       ...fallbackGst,
-      codAllowed: codInfo.allowed,
+      codAllowed: codInfo.allowed && isServiceable,
       codReason: codInfo.reason,
+      isServiceable,
       razorpayEnabled: platformSettings?.razorpay_enabled ?? true,
     };
   }, [serverPricing, fallbackGst, platformSettings, pincodeRecord, selectedAddress?.pincode]);
@@ -679,6 +704,19 @@ export function CheckoutPage() {
                   <span>{formatINR(totals.shippingTaxAmount)}</span>
                 </div>
               )}
+              {deliveryEstimate?.serviceable && deliveryEstimate?.estimatedDateLabel && (
+                <div className="flex justify-between text-xs text-textSecondary">
+                  <span>Estimated Delivery</span>
+                  <span className="font-medium text-textPrimary">
+                    {deliveryEstimate.estimatedDateLabel} ({deliveryEstimate.daysLabel})
+                  </span>
+                </div>
+              )}
+              {deliveryEstimate && !deliveryEstimate.serviceable && (
+                <div className="rounded-lg border border-danger/35 bg-danger/10 p-2.5 text-xs text-danger">
+                  Delivery is unavailable for pincode {selectedAddress?.pincode}. Please choose another address.
+                </div>
+              )}
               <div className="flex justify-between border-t border-border pt-2 text-base font-bold text-textPrimary">
                 <span>Total Payable</span>
                 <span>{formatINR(totals.grandTotal)}</span>
@@ -691,6 +729,7 @@ export function CheckoutPage() {
               loading={placingOrder}
               disabled={
                 !selectedAddressId ||
+                !totals.isServiceable ||
                 summary.hasUnavailableItems ||
                 (paymentMethod === 'razorpay' && !totals.razorpayEnabled) ||
                 (paymentMethod === 'cod' && !totals.codAllowed)
@@ -764,7 +803,24 @@ export function CheckoutPage() {
             required
             maxLength={6}
             value={addrForm.pincode}
-            onChange={(e) => setAddrForm({ ...addrForm, pincode: e.target.value })}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+              setAddrForm((f) => ({ ...f, pincode: digits }));
+              if (digits.length === 6) {
+                lookupIndiaPostPincode(digits).then((rec) => {
+                  if (!rec) return;
+                  setAddrForm((f) =>
+                    f.pincode === digits
+                      ? {
+                          ...f,
+                          city: f.city.trim() ? f.city : rec.city || '',
+                          state: f.state.trim() ? f.state : rec.state || '',
+                        }
+                      : f
+                  );
+                });
+              }
+            }}
             error={addrErrors.pincode}
           />
           <div className="sm:col-span-2">

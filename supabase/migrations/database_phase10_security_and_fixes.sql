@@ -84,3 +84,11 @@ $$;
 
 REVOKE ALL ON FUNCTION public.sync_variant_balance_from_batches(uuid, uuid) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.sync_variant_balance_from_batches(uuid, uuid) TO authenticated, service_role;
+
+-- 4. Make default Pan-India shipping rules apply globally when unlisted pincodes have zone_id IS NULL
+UPDATE public.shipping_rules sr
+SET zone_id = NULL
+FROM public.shipping_zones sz
+WHERE sr.zone_id = sz.id
+  AND sz.name = 'Pan-India Spice Delivery';
+

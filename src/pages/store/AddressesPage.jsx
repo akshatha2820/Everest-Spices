@@ -4,6 +4,7 @@ import { ArrowLeft, CheckCircle2, MapPin, Pencil, Plus, Trash2 } from 'lucide-re
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 import { validatePincode } from '../../lib/validators';
+import { lookupIndiaPostPincode } from '../../lib/pincodeDirectory';
 import { getErrorMessage, supabase } from '../../lib/supabase';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -301,7 +302,24 @@ export function AddressesPage() {
             required
             maxLength={6}
             value={form.pincode}
-            onChange={(e) => setForm({ ...form, pincode: e.target.value })}
+            onChange={(e) => {
+              const digits = e.target.value.replace(/\D/g, '').slice(0, 6);
+              setForm((f) => ({ ...f, pincode: digits }));
+              if (digits.length === 6) {
+                lookupIndiaPostPincode(digits).then((rec) => {
+                  if (!rec) return;
+                  setForm((f) =>
+                    f.pincode === digits
+                      ? {
+                          ...f,
+                          city: f.city.trim() ? f.city : rec.city || '',
+                          state: f.state.trim() ? f.state : rec.state || '',
+                        }
+                      : f
+                  );
+                });
+              }
+            }}
             error={formErrors.pincode}
           />
           <div className="sm:col-span-2">

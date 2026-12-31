@@ -226,6 +226,18 @@ describe('mergeProductSpecifications & buildVariantAttributeAxes', () => {
     expect(preCart.chargeAmount).toBe(40);
   });
 
+  it('applies Pan-India slab shipping rules when a directory pincode has no zone_id', () => {
+    const panIndiaRules = [
+      { id: 'slab-std', zone_id: 'zone-pan-india', rule_type: 'order_value_slab', min_order_value: 0, max_order_value: 498.99, charge_amount: 40 },
+      { id: 'slab-free', zone_id: 'zone-pan-india', rule_type: 'order_value_slab', min_order_value: 499, max_order_value: null, charge_amount: 0 },
+    ];
+    const dirPin = { pincode: '504273', zone_id: null, is_serviceable: true, is_cod_available: true, estimated_days_min: 3, estimated_days_max: 4 };
+    const low = computeDeliveryEstimate({ pincodeRecord: dirPin, activeRules: panIndiaRules, orderSubtotal: 45 });
+    const high = computeDeliveryEstimate({ pincodeRecord: dirPin, activeRules: panIndiaRules, orderSubtotal: 540 });
+    expect(low.chargeAmount).toBe(40);
+    expect(high.chargeAmount).toBe(0);
+  });
+
   it('resolves 50g and 100g options consistently without inventing unconfigured prices', () => {
     const res = resolveWeightVariantOptions({
       id: 'spice-1',

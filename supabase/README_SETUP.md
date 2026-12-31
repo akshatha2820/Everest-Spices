@@ -12,8 +12,9 @@
    7. `database_phase7_unify_admin_role.sql` *(unifies admin role permissions)*
    8. `database_phase8_everest_pack_variants_returns.sql` *(adds 50g/100g variants, return-evidence bucket & statuses)*
    9. `database_phase9_fix_cod.sql` *(adds COD switching RPC & default COD configuration)*
-   10. `database_phase10_security_and_fixes.sql` *(hardens SECURITY DEFINER RPC execute grants)*
-   11. `database_everest_seed.sql` *(seeds the 7 Everest categories, spice products, HSN/GST presets, sample pincodes & recipes)*
+   10. `database_phase10_security_and_fixes.sql` *(hardens SECURITY DEFINER RPC execute grants & global Pan-India shipping slabs)*
+   11. `database_phase11_india_pincodes.sql` *(optional bulk SQL seed for all 19,586 Indian pincodes with COD & distance ETAs; can also be imported via Admin Shipping CSV)*
+   12. `database_everest_seed.sql` *(seeds the 7 Everest categories, spice products, HSN/GST presets, sample pincodes & recipes)*
 3. Create your first Super Admin account in **Authentication -> Users -> Add User**, then promote it via SQL Editor:
    ```sql
    INSERT INTO public.user_roles (user_id, role_id, is_active)

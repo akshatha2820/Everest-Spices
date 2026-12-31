@@ -1,4 +1,5 @@
 import { env } from '../../config/env';
+import { lookupIndiaPostPincode } from '../../lib/pincodeDirectory';
 import { supabase } from '../../lib/supabase';
 import {
   EVEREST_CATEGORIES,
@@ -498,16 +499,35 @@ export async function fetchProductDetailBySlug(slug) {
 export async function checkPincodeDelivery(pincode) {
   const clean = String(pincode || '').trim();
   if (!/^\d{6}$/.test(clean)) return null;
+
+  const dirRec = await lookupIndiaPostPincode(clean);
+
   if (!supabase || !env.isConfigured) {
+    const pincodeRecord = dirRec
+      ? {
+          pincode: clean,
+          city: dirRec.city,
+          state: dirRec.state,
+          is_serviceable: dirRec.isDeliveryOffice,
+          is_cod_available: dirRec.isDeliveryOffice,
+          estimated_days: dirRec.estimatedDays,
+          estimated_days_min: dirRec.estimatedDaysMin,
+          estimated_days_max: dirRec.estimatedDaysMax,
+          distance_km: dirRec.distanceKm,
+          tier: dirRec.tier,
+          source: 'india_post_directory',
+        }
+      : {
+          pincode: clean,
+          city: 'Sample Service Area',
+          state: 'Maharashtra',
+          is_serviceable: true,
+          is_cod_available: true,
+          estimated_days: 3,
+        };
+
     return {
-      pincodeRecord: {
-        pincode: clean,
-        city: 'Sample Service Area',
-        state: 'Maharashtra',
-        is_serviceable: true,
-        is_cod_available: true,
-        estimated_days: 3,
-      },
+      pincodeRecord,
       activeRules: [
         {
           id: 'rule-std-499',
@@ -535,15 +555,65 @@ export async function checkPincodeDelivery(pincode) {
     };
   }
 
-  const [{ data: pinRec, error: pinErr }, { data: rules, error: ruleErr }] = await Promise.all([
-    supabase.from('serviceable_pincodes').select('*, shipping_zones(*)').eq('pincode', clean).maybeSingle(),
-    supabase.from('shipping_rules').select('*').eq('is_active', true),
-  ]);
+  const [{ data: pinRec, error: pinErr }, { data: rules, error: ruleErr }, { data: wsData }] =
+    await Promise.all([
+      supabase
+        .from('serviceable_pincodes')
+        .select('*, shipping_zones(*)')
+        .eq('pincode', clean)
+        .maybeSingle(),
+      supabase.from('shipping_rules').select('*').eq('is_active', true),
+      supabase.from('website_settings').select('cod_enabled').eq('setting_key', 'global').maybeSingle(),
+    ]);
 
   if (pinErr) throw pinErr;
   if (ruleErr) throw ruleErr;
 
-  return { pincodeRecord: pinRec || null, activeRules: rules || [] };
+  const globalCodEnabled = wsData ? wsData.cod_enabled !== false : true;
+  let mergedRecord = null;
+
+  if (pinRec) {
+    mergedRecord = {
+      ...pinRec,
+      city: pinRec.city || dirRec?.city || '',
+      state: pinRec.state || dirRec?.state || '',
+      is_cod_available: globalCodEnabled && Boolean(pinRec.is_serviceable) && Boolean(pinRec.is_cod_available),
+      estimated_days_min: pinRec.estimated_days ?? dirRec?.estimatedDaysMin ?? null,
+      estimated_days_max: pinRec.estimated_days ?? dirRec?.estimatedDaysMax ?? null,
+      distance_km: dirRec?.distanceKm ?? null,
+      tier: dirRec?.tier || null,
+      source: 'admin_override',
+    };
+  } else if (dirRec) {
+    mergedRecord = {
+      pincode: clean,
+      city: dirRec.city,
+      state: dirRec.state,
+      zone_id: null,
+      is_serviceable: dirRec.isDeliveryOffice,
+      is_cod_available: globalCodEnabled && dirRec.isDeliveryOffice,
+      estimated_days: dirRec.estimatedDays,
+      estimated_days_min: dirRec.estimatedDaysMin,
+      estimated_days_max: dirRec.estimatedDaysMax,
+      distance_km: dirRec.distanceKm,
+      tier: dirRec.tier,
+      source: 'india_post_directory',
+    };
+  } else {
+    mergedRecord = {
+      pincode: clean,
+      city: null,
+      state: null,
+      zone_id: null,
+      is_serviceable: false,
+      is_cod_available: false,
+      notFoundInDirectory: true,
+      estimated_days: null,
+      source: 'unlisted',
+    };
+  }
+
+  return { pincodeRecord: mergedRecord, activeRules: rules || [], globalCodEnabled };
 }
 
 function formatShortDeliveryDate(baseDate, offsetDays) {
@@ -566,7 +636,7 @@ export function computeDeliveryEstimate({
   const zoneId = pincodeRecord?.zone_id || null;
   const subtotalNum = orderSubtotal == null ? null : Number(orderSubtotal);
 
-  const eligibleRules = (activeRules || []).filter((rule) => {
+  let eligibleRules = (activeRules || []).filter((rule) => {
     if (!rule) return false;
     if (rule.zone_id && rule.zone_id !== zoneId) return false;
     if (subtotalNum != null) {
@@ -575,6 +645,17 @@ export function computeDeliveryEstimate({
     }
     return true;
   });
+
+  if (eligibleRules.length === 0 && !zoneId && (activeRules || []).length > 0) {
+    eligibleRules = (activeRules || []).filter((rule) => {
+      if (!rule) return false;
+      if (subtotalNum != null) {
+        if (rule.min_order_value != null && subtotalNum < Number(rule.min_order_value)) return false;
+        if (rule.max_order_value != null && subtotalNum > Number(rule.max_order_value)) return false;
+      }
+      return true;
+    });
+  }
 
   eligibleRules.sort((a, b) => {
     const zoneDiff = Number(Boolean(b.zone_id)) - Number(Boolean(a.zone_id));
@@ -602,7 +683,10 @@ export function computeDeliveryEstimate({
 
   let minDays = null;
   let maxDays = null;
-  if (pincodeRecord?.estimated_days != null) {
+  if (pincodeRecord?.estimated_days_min != null || pincodeRecord?.estimated_days_max != null) {
+    minDays = Number(pincodeRecord.estimated_days_min ?? pincodeRecord.estimated_days_max);
+    maxDays = Number(pincodeRecord.estimated_days_max ?? minDays);
+  } else if (pincodeRecord?.estimated_days != null) {
     minDays = Number(pincodeRecord.estimated_days);
     maxDays = minDays;
   } else if (matchingRule?.estimated_days_min != null || matchingRule?.estimated_days_max != null) {
@@ -627,7 +711,12 @@ export function computeDeliveryEstimate({
 
   return {
     serviceable: pincodeRecord ? Boolean(pincodeRecord.is_serviceable) : null,
-    codAvailable: Boolean(pincodeRecord?.is_cod_available),
+    codAvailable: Boolean(pincodeRecord?.is_serviceable !== false && pincodeRecord?.is_cod_available),
+    notFoundInDirectory: Boolean(pincodeRecord?.notFoundInDirectory),
+    city: pincodeRecord?.city || null,
+    state: pincodeRecord?.state || null,
+    distanceKm: pincodeRecord?.distance_km ?? null,
+    tier: pincodeRecord?.tier || null,
     matchingRule,
     chargeAmount,
     minDays,
