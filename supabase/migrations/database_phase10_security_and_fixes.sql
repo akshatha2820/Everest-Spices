@@ -41,7 +41,9 @@ DECLARE
   v_sum_on_hand integer := 0;
   v_sum_reserved integer := 0;
 BEGIN
-  IF auth.role() <> 'service_role' AND NOT public.has_permission('inventory.write') THEN
+  IF COALESCE(NULLIF(auth.role(), ''), 'service_role') <> 'service_role'
+     AND current_setting('trenzo.allow_stock_mutation', true) IS DISTINCT FROM 'on'
+     AND NOT public.has_permission('inventory.write') THEN
     RAISE EXCEPTION 'Unauthorized to synchronize variant batch inventory balances.';
   END IF;
 
